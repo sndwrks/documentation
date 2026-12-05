@@ -48,12 +48,37 @@ Head to **Settings → Profile** to manage yourself. This panel is always availa
 
 Here you can update your name, email, password (leave it blank to keep your current one), and your avatar color. There's also a **Sign out** button.
 
+### Locking your screens
+<Icon name="star" />
+
+Need to walk away from FOH without signing out? Open the account menu in the top-right corner and pick **Lock my screens**. Every browser signed in as you turns into a full-screen lock screen with your show logo and show name. You stay signed in, and you come back exactly where you left off.
+
+If you hold the `lockAll` permission, the menu also has **Lock all screens**, which locks every sndwrks screen on the server.
+
+![The account menu with the lock screen options](../../../../../assets/screenshots/lock_profile-menu.png)
+
+To get back in, click **Unlock** in the bottom-right corner. There's no password. The lock screen is there to keep a display clean and stop stray clicks, not to keep someone out. Pressing Esc leaves browser fullscreen but doesn't unlock anything.
+
+![The lock screen showing the show logo and show name](../../../../../assets/screenshots/lock_screen.png)
+
+If everything was locked with **Lock all screens**, the button reads **Unlock all screens** and needs the `unlockAll` permission. Nobody can unlock just their own screens while a global lock is on.
+
+You can also lock and unlock from a cue. See [System](/reference/osc-api-v1/#system) in the OSC API reference.
+
+<Aside type="note">
+The lock screen menu items only show up when the lock screen feature is enabled on your server.
+</Aside>
+
 ## Managing users
 <Icon name="star" />
 
 **Settings → Users** is where admins add and manage the team. You'll need the users permission to see it.
 
 You won't be able to delete the sndwrks admin account, and you won't be able to delete the last account.
+
+Each user row has a lock button. Click it to lock every screen signed in as that person. A **Locked** badge shows next to their name until you unlock them. **Lock all** in the toolbar locks everyone. Service identities don't get a lock button, since they don't have screens.
+
+![The users panel with one user locked](../../../../../assets/screenshots/lock_users-panel.png)
 
 ### New user defaults
 <Icon name="star" />
@@ -100,7 +125,7 @@ When you're *adding* a user there's a fourth choice, **Default**, which hands th
 ### The permission editor
 <Icon name="star" />
 
-Open a user and you'll get a per-action editor grouped by section: Overview, Haze Watch, Router, Macros, Devices, Chat, Utility, and Settings. Each group has toggles like *view*, *enable*, *edit*, *create*, and *delete* (plus a few action-specific ones like *fire* a macro button or *run* a scan).
+Open a user and you'll get a per-action editor grouped by section: Overview, Haze Watch, Router, Macros, Devices, Chat, Assistant, Surfaces, Analytics, Utility, and Settings. Overview also covers Network Topology and Network Topology History, since the topology map lives on the Overview page. Each group has toggles like *view*, *enable*, *edit*, *create*, and *delete* (plus a few action-specific ones like *fire* a macro button or *run* a scan).
 
 Toggles cascade. Turning on a higher-level action pulls in the ones below it, so granting *edit* also gives *view*. The **Apply template** dropdown flips every toggle to a preset at once; if you then tweak anything by hand it shows as **Custom**.
 
@@ -119,4 +144,16 @@ You never get a blank screen or a mystery failure. What you get depends on what'
 - **Panels show a lock.** A settings panel you can't view opens to a small padlock and the same message, naming the permission to ask for.
 - **Tabs and menu entries disappear.** Nav entries, page tabs, and the items in a row's **⋮** menu are simply absent rather than dimmed — there'd be nothing to hover.
 
-So a greyed-out button means "ask someone for this", and a missing tab means "this isn't part of your job on this show".
+So a grayed-out button means "ask someone for this", and a missing tab means "this isn't part of your job on this show".
+
+### Lock screen permissions
+<Icon name="star" />
+
+Locking your own screens doesn't need a permission. Anyone signed in can do it. Locking other people is separate:
+
+- `settings -> global -> lockScreen -> lockAll`
+- `settings -> global -> lockScreen -> unlockAll`
+- `settings -> global -> lockScreen -> lockUser`
+- `settings -> global -> lockScreen -> unlockUser`
+
+None of these come with a template other than **Full**. Grant them by hand to whoever runs the room.

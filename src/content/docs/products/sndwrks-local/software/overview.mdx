@@ -7,13 +7,13 @@ sidebar:
 
 import { Steps, Icon, Aside } from '@astrojs/starlight/components';
 
-The "Hello, and welcome!" page. It's a tabbed dashboard: **analytics**, **device monitoring**, and **macro buttons**.
+The "Hello, and welcome!" page. It's a tabbed dashboard: **analytics**, **device monitoring**, **macro buttons**, and **network topology**.
 
 
 ## Analytics
 <Icon name="star" />
 
-Analytics is the first tab, so it's what you land on.
+Analytics is the first tab.
 
 ![The analytics tab on the overview page](../../../../../assets/screenshots/overview_analytics.png)
 
@@ -21,9 +21,20 @@ The tiles across the top are live counters: messages per second, device and conn
 
 ![The analytics stat tiles row](../../../../../assets/screenshots/overview_stat-tiles.png)
 
-Network stats sit below them, broken out per interface.
+Under the tiles are two graphs. Pick a range for each: **5m**, **1h**, **6h**, or **24h**.
+
+- **Message volume** — messages per second as stacked bars. Split them **by type**, **by interface**, or **by network**.
+- **Active connections** — two lines over time: active connections and devices connected.
+
+![The message volume graph on the analytics tab](../../../../../assets/screenshots/overview_message-volume.png)
+
+![The active connections graph on the analytics tab](../../../../../assets/screenshots/overview_active-connections.png)
+
+**Network stats** sits below the graphs. It counts your interfaces and VLANs, your sACN listeners, senders, routes, and universes, what sACN this server is handling live, and what sACN it's discovered out on the network.
 
 ![The network stats section of the analytics tab](../../../../../assets/screenshots/overview_network-stats.png)
+
+**Network interfaces** is last: one row per port and VLAN with its link state and speed, plus traffic in and out where the server reports it. Interface details need the Server settings view permission.
 
 ## Device monitoring
 <Icon name="star" />
@@ -33,6 +44,27 @@ Devices that have monitoring selected will show up here with their state.
 Don't see a device you were expecting? Don't despair. Confirm that monitoring is turned on. [Here's the docs for that](/products/sndwrks-local/software/devices/#monitoring).
 
 ![The device monitoring tab on the overview page](../../../../../assets/screenshots/overview_device-monitoring.png)
+
+Click a tile to open that device's drawer. It's read-only, so nothing here saves. Press `esc` or the close button to leave.
+
+**Monitor** is always there. It shows:
+
+| Field | What it is |
+|---|---|
+| **State** | The monitor's current result. |
+| **Latency** | How long the last check took. |
+| **Last check** | When it last ran. |
+| **Probe** | The monitor type, or `not monitored`. |
+| **Connection** | The device's network status. |
+| **IP** | Its address. |
+
+If the device reports its own health, more sections appear below. This needs the `devices -> telemetry -> view` permission. A device with nothing to report only gets **Monitor**.
+
+![The monitoring drawer for a Clear-Com Arcadia, opened from its tile on the device monitoring tab](../../../../../assets/screenshots/overview_device-health.png)
+
+**Health** is the first. It gives an overall state, when it was collected, and a list of facts. Under it come sections for the parts that were reported, such as **Fans**, **Temperatures**, **Firmware**, **Clock**, **License** and **Allocation**. Parts with a limit, like memory or storage, get a usage bar.
+
+A Clear-Com Arcadia adds **Beltpacks**: a table of **Role**, **Pack**, **Status**, **Battery**, **Signal** and **Link**. Beltpacks that are low on battery or link quality get a flag. You set the limits in the Arcadia's own drawer, under [Beltpack alerts](/products/sndwrks-local/software/devices/#clear-com-arcadia). Anything that isn't a wireless beltpack shows `n/a` for battery and signal.
 
 ## Pin macros to the overview
 <Icon name="star" />
@@ -55,3 +87,45 @@ The pencil icon next to the button row opens the **Edit Macro Buttons** modal.
 </Steps>
 
 Build the macros themselves on the [Macros](/products/sndwrks-local/software/macros) page.
+
+## Network topology
+<Icon name="star" />
+
+A live map of your show network: the server's ports, the switches they're patched into, and every device the server has seen. Click anything for the details, and store a baseline to spot what's gone missing.
+
+It gets its own page: [Network Topology](/products/sndwrks-local/software/network-topology).
+
+## The status bar
+<Icon name="star" />
+
+The clock in the top-right corner of every page doubles as a health light. Green means everything below is green, red means everything is red, and orange is anything in between. Hover the clock to see each item:
+
+| Item | Green means |
+|---|---|
+| **Internet** | The server can reach the internet. |
+| **Cloud** | The server is connected to [sndwrks cloud](/products/sndwrks-local/software/cloud). |
+| **License** | Your [subscription](/products/sndwrks-local/software/cloud#subscription) is active. Orange during a grace period or a clock problem. |
+| **Server** | Your browser is connected to the server. If this goes red, nothing else on the page is current. |
+| **Integrity** | The last [integrity](/products/sndwrks-local/software/settings#integrity) check came back clean. Orange means there are findings to review; red means the last check found configuration that was changed outside the app. |
+| **System Control** | The part of the server that manages the hardware, networking, and network monitoring is healthy. |
+| **Sensors** | Every haze watch sensor is connected. Orange if only some are. |
+| **Clock Sync** | The server's clock is synced to a time server. Orange if syncing is turned on but hasn't locked yet; red if it's off or unknown. |
+
+![The status menu opened from the server clock in the header](../../../../../assets/screenshots/overview_status-bar.png)
+
+Internet and Cloud being red won't stop your show. The server runs on its own.
+
+## The help menu
+<Icon name="star" />
+
+The question mark in the header, on every page. Click it for five entries:
+
+![The help menu opened from the question mark in the header](../../../../../assets/screenshots/overview_help-menu.png)
+
+| Entry | What it does |
+|---|---|
+| **Documentation** | Opens these docs. |
+| **Support** | Opens the sndwrks support page. |
+| **support@sndwrks.com** | Starts an email to support. |
+| **Discord** | Opens our Discord. |
+| **Confetti** | Throws confetti. It does nothing else. |

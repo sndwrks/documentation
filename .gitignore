@@ -29,3 +29,5 @@ __pycache__/
 # screenshot harness — saved session and failure dumps
 scripts/screenshots/.auth/
 scripts/screenshots/.debug/
+# planning specs — internal, not for the public repo
+/specs/

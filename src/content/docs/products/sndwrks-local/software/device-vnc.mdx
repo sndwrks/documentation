@@ -39,7 +39,7 @@ We recommend filling out both anyway in case the vnc server wants it.
 ## Open a session
 <Icon name="star" />
 
-With VNC enabled and credentials saved, an **Open VNC Connection** button appears at the bottom of the section. Click it and the session opens as a large overlay over the app.
+Once the device is saved with VNC enabled, an **Open VNC Connection** button appears at the bottom of the section. Click it and the session opens as a large overlay over the app.
 
 Along the top of the overlay:
 
@@ -81,9 +81,9 @@ If you're going to lean on VNC for a Mac, install a third-party VNC server on it
 Two separate grants, deliberately:
 
 - `devices.edit` lets someone turn VNC on and set the port and credentials.
-- `devices.vnc.connect` lets someone actually open a session.
+- `devices -> vnc -> connect` lets someone actually open a session.
 
-The **Open VNC Connection** button only appears for people who hold the second one.
+Without the second one, the **Open VNC Connection** button is grayed out.
 
 Handing out a remote desktop into a show machine is a bigger decision than editing a device row, so it's its own switch.
 

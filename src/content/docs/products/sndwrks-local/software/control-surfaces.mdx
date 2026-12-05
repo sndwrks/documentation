@@ -7,7 +7,7 @@ sidebar:
     text: Preview
 ---
 
-import { Icon, Aside } from '@astrojs/starlight/components';
+import { Icon, Aside, Steps } from '@astrojs/starlight/components';
 
 <Aside type="tip" title="In preview">
 Control surfaces are in preview and not generally available yet. If this is something you want on your show, [get in touch on Discord](https://discord.gg/Fe3mPqwxyn) or through our [contact page](https://www.sndwrks.com/contact) and we'll talk through it with you.
@@ -16,8 +16,132 @@ Control surfaces are in preview and not generally available yet. If this is some
 ## What it is
 <Icon name="star" />
 
-sndwrks control IRL! Plug a streamdeck into a computer, open our desktop app, and blammo, you can setup and control the surface from the server.
+sndwrks control IRL! Plug a Stream Deck into a computer, open Boop, and blammo, you can set up and control the surface from the server.
 
-A key can fire a macro, send a chat speed button, or hit the e-stop. A panel plugs into any machine on the LAN, or connects to the network directly, and shows up in the app as something you bind keys on.
+A key can fire a macro, send a chat message, hit the e-stop, or flip the panel to another page. **Boop** is a sndwrks desktop app. It's the Stream Deck bridge: it connects the deck to the server. It can run on any machine on the LAN, and one Boop can carry more than one deck.
 
-Panels adopt the same way a sndwrks sensor does: the panel shows a setup code, you approve it, and the two hold their own certificates from then on.
+Want Boop? [Get in touch on Discord](https://discord.gg/Fe3mPqwxyn) or through our [contact page](https://www.sndwrks.com/contact) and we'll get you access.
+
+## Adopting via Boop
+<Icon name="star" />
+
+Boop adopts the same way a sndwrks sensor does.
+
+<Steps>
+1. **Plug the deck in** and open Boop. It finds the server and asks to be adopted.
+2. **Open Devices.** Boop shows up in **Discovered devices** as an adoption request.
+3. **Click the row, type the code off the keys, and approve.**
+</Steps>
+
+See [Device Adoption](/products/sndwrks-local/software/device-adoption) for the full walkthrough. From then on Boop and the server hold their own certificates, and decks can come and go without adopting again.
+
+When a new deck attaches, the server logs it in [Events](/products/sndwrks-local/software/utility#events) and gives it a starting page to bind keys on.
+
+![A Boop device's drawer with the Surface section](../../../../../assets/screenshots/surfaces_device-drawer.png)
+
+## Configure the buttons
+<Icon name="star" />
+
+Open the Boop device in **Devices**. The drawer has a **Surface** section with a **Configure Buttons** button. That opens the surface editor.
+
+The editor has three columns: your pages on the left, the deck's keys in the middle, and the selected key's settings on the right.
+
+Across the top:
+
+- **Surface** — if more than one deck is on this Boop, pick which one you're editing.
+- **Brightness** — the panel's backlight, 0 to 100.
+- **Identify** — flashes the panel so you can find it in a rack of identical decks.
+- **Acts as** — the user the panel works as. More on that [below](#acts-as).
+
+Click a key in the grid to edit it. Key changes are a draft until you hit **Save**. **Discard** throws them away. Brightness, pages, and **Acts as** take effect immediately.
+
+When the page you're editing is the one live on the panel, the grid shows the keys as they look on the deck right now.
+
+![The surface editor with a key selected](../../../../../assets/screenshots/surfaces_editor.png)
+
+## Pages
+<Icon name="star" />
+
+A page is a full set of key bindings. A panel shows one page at a time, and the one on the panel right now is marked **live**.
+
+The **Pages** panel lists every page that fits this deck's layout. Pages are shared by layout, so two identical decks can show the same page.
+
+- Type a name and click **+** to create a page.
+- Use the arrows to reorder.
+- The **⋯** menu has **Rename**, **Make live on panel**, and **Delete**.
+
+Deleting a page deletes every binding on it. A page that's live on a panel has to be swapped out first.
+
+## Binding a key
+<Icon name="star" />
+
+Pick an **Action**, fill in what it needs, then give the key a **Label**, an **Icon**, and a **Color**.
+
+The **Icon** is a Font Awesome icon name, like `bolt` or `play`. Search the [Font Awesome icon library](https://fontawesome.com/search) to find the name of the one you want.
+
+**Fire a macro.** Choose the **Macro**. The key runs whatever that macro contains.
+
+**Send a chat message.** Choose a **Channel**, write the **Message**, and set **Priority** and **Confetti**. It sends as the panel's user. **Import from my speed buttons** copies one of your [chat](/products/sndwrks-local/software/chat) speed buttons onto the key. It's a copy, so editing the speed button later won't change what the key sends.
+
+**Emergency stop.** Choose an **E-stop direction**:
+
+- **Engage — fires on press.** Fires the moment the key goes down.
+- **Disengage — hold to restart.** The key has to be held for **Hold time (ms)** (1500 by default). Let go early and nothing happens.
+
+One key can't do both. Stopping a show should be easy, and restarting it should be deliberate. See [E-Stop](/products/sndwrks-local/software/e-stop).
+
+**Switch page.** Choose the **Target page**. Pressing the key flips the panel to that page.
+
+The **Action** list only offers what both you and the panel's user are allowed to do. If a key's saved action is no longer allowed, it shows read-only with a note.
+
+Chat and e-stop actions only appear if those features are enabled on your server.
+
+<Aside type="note">
+While the e-stop is engaged, nothing else on a panel runs. Only e-stop keys still work. The first press on each held-back key is logged in Events, so you can see someone tried.
+</Aside>
+
+![Binding a key to a chat message, with the speed button import menu open](../../../../../assets/screenshots/surfaces_binding-chat.png)
+
+![Binding a key to disengage the emergency stop](../../../../../assets/screenshots/surfaces_binding-estop.png)
+
+## Acts as
+<Icon name="star" />
+
+Every panel acts as a user. Nobody signs in at a deck, so the panel's user decides what its keys are allowed to do.
+
+- When Boop first attaches a deck, the panel acts as whoever approved it.
+- Every press is checked against that user's permissions **right now**. Take a permission away from them and the matching keys stop working straight away, on every panel attached to them.
+- A panel with no user has every key disarmed.
+
+To change it, pick a user from **Acts as** and confirm. Changing it changes what every key on the panel can do, so it asks first.
+
+We recommend a **service user** for each panel. Tick **Service user** when you [add a user](/products/sndwrks-local/software/users-and-permissions#add-a-user). A service user can't sign in, and its permission editor only shows the handful of permissions a panel can actually use. That makes "what can this panel do?" an easy question to answer.
+
+![Confirming a change to the user a panel acts as](../../../../../assets/screenshots/surfaces_acts-as-confirm.png)
+
+![The permission editor for a panel's service user](../../../../../assets/screenshots/surfaces_service-user-permissions.png)
+
+## Permissions
+<Icon name="star" />
+
+Surfaces have their own section in the [permission editor](/products/sndwrks-local/software/users-and-permissions#the-permission-editor):
+
+- `surfaces -> surfaces` — *view* the **Surface** section and the editor, *edit* brightness and which page is live.
+- `surfaces -> pages` — *view*, *edit* (rename and reorder), *create*, and *delete* pages.
+- `surfaces -> bindings` — *view* and *edit* key bindings.
+- `surfaces -> identify` — flash a panel.
+- `surfaces -> attachUser` — change who a panel **Acts as**.
+
+Treat `attachUser` as an admin grant. Anyone who holds it can point a panel at a more powerful user.
+
+To bind a key, you also need the permissions the action itself uses, and so does the panel's user:
+
+| Action | Needs |
+|---|---|
+| Fire a macro | `overview -> macroButtons -> fire` and `macros -> macros -> view` |
+| Send a chat message | `chat -> messages -> create` and `chat -> channels -> view` |
+| Engage the e-stop | `settings -> global -> eStop -> engage` |
+| Disengage the e-stop | `settings -> global -> eStop -> disengage` |
+| Switch page | nothing |
+
+Key presses, binding edits, and **Acts as** changes are all written to [Events](/products/sndwrks-local/software/utility#events) with the panel's name, so you can always see which deck did what.

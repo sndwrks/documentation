@@ -19,7 +19,7 @@ While engaged:
 - **The router drops everything.** Messages arriving from your devices are discarded rather than routed on. Because macro triggers are evaluated after routing, an incoming OSC message can't fire a macro either.
 - **Haze watch stops running its triggers.** Each trigger sends its configured e-stop message and holds in the `eStop` state. The trigger loop won't start while the e-stop is engaged.
 
-Engaging and disengaging are both written to the [Events](/products/sndwrks-local/software/utility#events) log, so there's always a record of when the -stop went on and off.
+Engaging and disengaging are both written to the [Events](/products/sndwrks-local/software/utility#events) log, so there's always a record of when the e-stop went on and off.
 
 <Aside type="note">
 The e-stop stops *control*, not the server. Reading things, browsing the UI, and adjusting configuration all keep working.
@@ -42,6 +42,8 @@ If you press the button without the matching grant, you'll get a message saying 
 
 **From a macro.** The **System** command type has an *Emergency Stop* action. Put it on the end of a macro and any trigger you like becomes an e-stop trigger.
 
+**From a control surface.** A Stream Deck key can engage or disengage the e-stop. Disengage keys have to be held down, so nobody restarts the show by accident. See [Control Surfaces](/products/sndwrks-local/software/control-surfaces).
+
 **From the OSC API.** Two addresses:
 
 ```
@@ -51,7 +53,7 @@ If you press the button without the matching grant, you'll get a message saying 
 
 See the [OSC API reference](/reference/osc-api-v1/) for the details.
 
-**As a macro trigger.** The **Server Event** trigger fires on `eStopEngage` and `eStopDisengage`, so you can hang your own behaviour off the e-stop — kill a house-light look on engage, restore it on disengage.
+**As a macro trigger.** The **Server Event** trigger fires on `eStopEngage` and `eStopDisengage`, so you can hang your own behavior off the e-stop — kill a house-light look on engage, restore it on disengage.
 
 **From the license.** If a subscription lapses long enough, the server engages the e-stop itself. See [Cloud](/products/sndwrks-local/software/cloud#what-happens-when-a-subscription-lapses) — the countdown to that is not subtle, and you'll have seen it coming for a while.
 
