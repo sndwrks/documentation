@@ -1,6 +1,6 @@
 ---
 title: Utility
-description: Network scan, events, syslog, and the sACN and PSN monitors.
+description: Network scan, multicast diagnostics, events, syslog, the sACN and PSN monitors, and sACN test patterns.
 sidebar:
   order: 16
 ---
@@ -9,7 +9,7 @@ import { Steps, Icon, Aside } from '@astrojs/starlight/components';
 
 Ah yes, the utility page. This is a bunch of assorted pieces that will smooth your show experience.
 
-It's split into tabs: **Network**, **Events**, **Syslog**, **PSN Monitor**, and **sACN Monitor**.
+It's split into tabs: **Network**, **Multicast**, **Events**, **Syslog**, **PSN Monitor**, and **sACN Monitor**.
 
 ## Network
 <Icon name="star" />
@@ -23,7 +23,7 @@ The IP addresses with subnets should be entered in as `xxx.xxx.xxx.xxx/xx` a.k.a
 <Aside type="caution">
 Prefixes shorter than `/16` are rejected. A `/8` is 16 million addresses and you would be scanning until your show closes.
 
-We will say if you have a network with millions of addresses call us.
+We will say, if you have a network with millions of addresses, call us.
 </Aside>
 
 ### Scan speeds
@@ -48,7 +48,7 @@ Here's how to run a network scan.
 3. Choose a scan speed. (did you read about the different speeds?)
 4. Add other subnets, or optionally exclude subnets you don't want to scan.
 5. Tick **Resolve DNS** if you want hostnames looked up along the way. It's a little slower, but the hostname gets prefilled when you turn a result into a device.
-6. Click scan! You'll get a **Start Network Scan?** summary first — speed, how many networks, how many exclusions, DNS on or off, the total number of addresses, and roughly how long it'll take. Read the estimate before you confirm.
+6. Click scan! You'll get a **Start Network Scan?** summary first: speed, how many networks, how many exclusions, DNS on or off, the total number of addresses, and roughly how long it'll take. Read the estimate before you confirm.
 7. While it runs you'll see progress, a device count, and a **Cancel Scan** button if you need to stop early.
 8. Results land in the endpoints card. Use the found devices to quickly add them into the server.
 </Steps>
@@ -65,7 +65,133 @@ And step 8, what you get back:
 
 ![Network scan results](../../../../../assets/screenshots/utility_scan-results.png)
 
-Running a scan is permission-gated. The scan button doesn't vanish if you lack it — it just goes dim, and hovering it names the [permission](/products/sndwrks-local/software/users-and-permissions) you need.
+Running a scan is permission-gated.
+
+## Multicast
+<Icon name="star" />
+
+Is multicast behaving on each of the server's networks? This tab answers that. For every network interface it tells you whether anything is sending IGMP queries (a querier), whether multicast is arriving that nobody asked for, and who is sending what.
+
+You need the `utility -> multicast -> view` [permission](/products/sndwrks-local/software/users-and-permissions).
+
+### The interface table
+<Icon name="star" />
+
+One row per interface. Physical ports come first, with each VLAN listed under the port that carries it. The page refreshes itself about every ten seconds. Click a row to open its [drawer](#the-interface-drawer).
+
+![The multicast diagnostics table, one row per network interface](../../../../../assets/screenshots/utility_multicast.png)
+
+| Column | What it tells you |
+|---|---|
+| **interface** | The interface name. A `vlan` chip shows the VLAN ID. **probing…** shows while a [probe](#run-a-probe) is running on it. |
+| **address** | The interface's address, or "no address". |
+| **querier** | Whether something on that network is sending IGMP queries. **present**, **absent**, **multiple** (more than one heard), or **undetermined** (not enough listening yet). |
+| **leak** | Whether multicast is arriving that nothing on this server asked for. **none observed**, **low rate**, **flooding**, or **undetermined**. |
+| **risk** | A dash when there's nothing to report. Otherwise a chip such as **querier absent**, **querier absent, filtering**, **flooding**, **multiple queriers**, or **version mismatch**. Two or more show as a count, like **2 risks**. |
+| **dante** | The [Dante readiness](#dante-readiness) verdict for that interface. |
+| **last sample** | When the server last took a census of the multicast on that interface, or "no sample yet". A **truncated** chip means the sample hit a cap and the counts are a floor. |
+
+If the server's passive listener is turned off, a notice at the top says **passive listener off on this server**. Querier, leak and census facts are then undetermined, and the probe still works.
+
+### The interface drawer
+<Icon name="star" />
+
+Click a row. A drawer opens with the interface name, its address, and any VLAN chip. A **not in current state** chip means the server has stopped reporting that interface and you're looking at the last thing it said.
+
+![The multicast interface drawer with its Dante readiness checks](../../../../../assets/screenshots/utility_multicast-interface-drawer.png)
+
+**State** is a short table:
+
+- **querier**: the state word, then the querier's address, the IGMP version and how often it queries, then "observed for" how long the server has been listening. Seeing "absent" after fifteen minutes of listening is a very different thing from "absent" after fifteen seconds.
+- **igmp**: the IGMP version in use on this interface.
+- **joined here**: the multicast groups this server itself has joined on this interface, or "none".
+- **leak**: the same word as the table, with how many groups leaked.
+- **risk**: each risk in a full sentence, such as "No IGMP querier heard on this segment. If the switch snoops, memberships will expire." Only shown when there is one.
+- **sample**: how many groups the last sample saw, when it was taken, and "next sample in" a number of seconds.
+- **listener**: whether the passive listener is active, and how many frames it has seen.
+
+**Dante readiness** comes next. See [below](#dante-readiness).
+
+**Last sample** is a census table of the multicast heard on that interface:
+
+| Column | What it tells you |
+|---|---|
+| **group** | The multicast group address. |
+| **protocol** | What the group looks like: sACN (with the universe), Dante audio or control, PTP, AES67, PSN, mDNS, SSDP, LLMNR, Q-SYS discovery, link-local, or unknown with the UDP port. |
+| **port** | The UDP port, or a dash. |
+| **sources** | The addresses sending to it. "+ more" means the list was cut short. |
+| **rate** | Packets and kilobits per second. |
+| **leaked** | **leaked** marks traffic for a group nothing on this server joined. The switch is flooding it here instead of filtering it. |
+
+If nothing was heard, the table says "No multicast seen in the last sample."
+
+The **Probe** section sits at the bottom.
+
+### Run a probe
+<Icon name="star" />
+
+Sampling tells you what's on the wire. A probe asks the switch a question: if one port joins a group and then leaves it, does the switch send the traffic, and does it stop?
+
+The probe joins one group on one interface and leaves it: two or three IGMP packets. It sends no multicast.
+
+<Steps>
+1. Open the drawer for the interface you want to test. A probe needs an address, so an interface with "no address" says "This interface has no address, so it cannot be probed."
+2. Enter a **group**, or type an **sACN universe** and the group fills in for you. Valid groups are `224.0.1.0` to `239.255.255.255`, so the placeholder `239.255.0.1` works. If this server already holds the group on that interface, the form warns you and asks for another.
+3. Set the three timings. **before join (s)** is how long to listen before joining, 0 to 30, default 5. **joined (s)** is how long to stay joined, 1 to 30, default 5. **after leave (s)** is how long to keep listening after leaving, 0 to skip it or 5 to 60, default 15. The three can total at most 90 seconds, and the form shows the **total**.
+4. Click **Start probe**. You need the `utility -> multicast -> run` permission.
+5. Watch it work. The view says "Probing...", marks which of **before join**, **joined** and **after leave** it's on, and shows a progress bar and elapsed time. **Cancel probe** stops it early.
+6. Read the report. Click **New probe** to go back to the form.
+</Steps>
+
+Only one probe runs at a time. Open another interface and it says which interface is busy and asks you to wait. You also get a toast when a probe completes, fails or is canceled, even if the drawer is closed.
+
+The report's header names the interface, group, start time and IGMP version. Under **verdict**:
+
+| Row | What it tells you |
+|---|---|
+| **filtering** | Whether the switch filters multicast on this port: **filtering**, **flooding**, or **undetermined**. |
+| **querier** | The same querier line as the drawer. |
+| **join** | **received** or **no traffic** after joining, with the time to the first packet and the rate. |
+| **leave** | **pruned**, **pruned slowly**, **not pruned**, **skipped (group in use)** or **undetermined**, with when the last packet arrived. Not shown if you skipped the after-leave phase. |
+| **risk** | Any risk found, in a full sentence. |
+
+**notes** adds anything else worth knowing. The **timeline** has a row per phase with its length, packets, rate and sources. The joined row says whether an IGMP report was observed and the after-leave row whether an IGMP leave was. The before-join row also gets a word: **quiet**, **traffic before join** (the group was already flooding here before the server asked for it), or **already joined**. Last comes **census during the run**, the same table as the drawer's.
+
+A canceled probe says where it stopped, for example "The probe was canceled before joining." A failed one says "The probe did not finish."
+
+### Dante readiness
+<Icon name="star" />
+
+If you run Dante, the tab can check the interface against a list of common causes of dropouts.
+
+The **dante** column gives one word per interface. The drawer's **Dante readiness** section gives that word, then ten checks. Each has its own word and the value the server saw.
+
+| Word | Means |
+|---|---|
+| **ready** | The check passed. |
+| **caution** | Worth a look. |
+| **problem** | The check failed. |
+| **unknown** | The server couldn't tell. |
+| **n/a** | Doesn't apply to this interface. |
+
+A check with no value says "not reported". The ten checks:
+
+- wired link (dante can't use wi-fi)
+- gigabit link on this server
+- energy efficient ethernet off on this server's link
+- one igmp querier
+- igmp v2 or v3
+- query interval 30 s or less
+- no multicast flooding here
+- one ptp clock leader
+- ptp arrives priority-marked (dscp 56 or 46)
+- dante multicast audio arrives marked dscp 46
+
+These are read from this server's own port, which is why the wording says "on this server's link" and "arriving here". If no Dante traffic was heard, the section says "no dante traffic heard on this interface (unicast audio isn't visible here)".
+
+The section ends with a reminder: switch queueing and IGMP snooping configuration can't be seen from here. Check them on the switch.
+
+When a check is not **ready**, its name says what to look at. We don't second-guess your Dante setup beyond that.
 
 ## Events
 <Icon name="star" />
@@ -80,6 +206,10 @@ This is all the events the server has had happen to it. You may not need to get 
 The server's syslog messages it has received. You can search or filter for various messages here.
 
 We find this helpful when diagnosing a network issue like ports going up and down or spanning tree elections.
+
+Rows are sorted by when the server received them, newest first. The columns are **Received**, **Device Time**, **Severity**, **Facility**, **Hostname**, **App**, **Message** and **Source IP**.
+
+**Received** is the server's clock at the moment the message arrived. **Device Time** is the time the device put in the message. They are usually close. When they aren't, the device's clock is probably wrong, or set to another time zone. Trust **Received** to line a message up with something else the server saw, and read the gap as a clue about the device.
 
 ![The syslog tab](../../../../../assets/screenshots/utility_syslog.png)
 
@@ -108,3 +238,54 @@ While the monitor is open the server listens across universes 1–256 and joins 
 </Steps>
 
 ![The sACN monitor with a universe selected](../../../../../assets/screenshots/utility_sacn-monitor.png)
+
+### Test patterns
+<Icon name="star" />
+
+Need to check out a rig without a console? The sACN monitor can send test patterns. It sits under the monitor if it's enabled on your server and you have the `router -> sACN -> testPatterns -> view` [permission](/products/sndwrks-local/software/users-and-permissions). Starting, changing, and stopping a pattern needs `router -> sACN -> testPatterns -> run`.
+
+![The sACN test pattern form under the monitor](../../../../../assets/screenshots/utility_sacn-test-patterns.png)
+
+<Aside type="caution">
+Test patterns are live DMX. Whatever is patched to those universes will move, flash, or go dark. Make sure the rig is safe to drive and everyone near it knows before you hit **Start**.
+
+The [E-Stop](/products/sndwrks-local/software/e-stop) does not stop test patterns. Stop them from the **Active Patterns** list.
+</Aside>
+
+Pick a **Pattern type**:
+
+| Pattern | What it does |
+|---|---|
+| **Full (solid level)** | Every channel at one **Level** (0-255). |
+| **Blackout** | Every channel at 0. |
+| **Ramp up** / **Ramp down** | Every channel fades from 0 to full (or full to 0), then snaps back and goes again. |
+| **Sine wave** | Every channel smoothly breathes between 0 and full. |
+| **Chase** | Steps through the channels at full, **Chase group size** (1-16) channels at a time. Tick **Hold groups until loop** to leave each group on until the chase starts over. |
+| **Single channel** | One **Channel** (1-512) at one **Level**. Everything else at 0. |
+
+The ramps and the sine wave have a **Rolling wave** option. Tick it and the wave travels across the channels instead of every channel moving together. **Wavelength channels** (2-512) sets how many channels one wave covers.
+
+<Steps>
+1. Pick a **Pattern type** and fill in its fields.
+2. Set **Universe start** and **Universe end**. For one universe, make them the same.
+3. Pick the **Interface** to send out of.
+4. Set the **Speed (ms)**, from 100 to 30000. For the ramps and sine wave that's one full cycle. For the chase it's how long each step lasts.
+5. Set the **Priority** (0-200, default 100).
+6. Optionally set a **Duration** in seconds, up to 4 hours. Leave it blank to run until you stop it.
+7. Click **Start**.
+</Steps>
+
+The pattern goes out as sACN multicast on the interface you picked, with the server's sACN source name. It shows up as its own source, separate from your sACN engines, so you can aim a pattern at a universe an engine is already sending to and test how they merge. The form warns you when you do that, but it won't stop you.
+
+Running patterns land in **Active Patterns** with their universes, interface, priority, and a countdown if they have a duration. Click a pattern to load it back into the form, change it, and click **Update**. Click the stop button on the row to stop it.
+
+![A chase test pattern running, listed under Active Patterns](../../../../../assets/screenshots/utility_sacn-test-patterns-active.png)
+
+There are some limits:
+
+- 16 universes per pattern.
+- 8 patterns at once.
+- 64 universes across all patterns.
+- Two patterns can't share a universe.
+
+Patterns aren't saved. If the server or its sACN engine restarts, every pattern stops and stays stopped until you start it again.

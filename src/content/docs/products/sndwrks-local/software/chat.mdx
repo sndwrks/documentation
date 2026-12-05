@@ -17,7 +17,7 @@ A simple chat for the team running the show. It uses your [signed-in account](/p
 
 Conversations are organized into channels. Pick one from the channel list, or add a new channel.
 
-To start a new one, click **new channel** at the bottom of the list and give it a name. If you don't have permission to create channels the button is still there, just greyed out. Hover it, and it'll tell you which permission you'd need so you can request it from the admin user.
+To start a new one, click **new channel** at the bottom of the list and give it a name. If you don't have permission to create channels the button is still there, just grayed out. Hover it, and it'll tell you which permission you'd need so you can request it from the admin user.
 
 Each channel row has a three-button **⋮** menu with:
 
@@ -50,7 +50,7 @@ Open the manage dialog next to the buttons to build them. Each one gets a **labe
 
 Any channel can be driven from a console or another device over OSC.
 
-One example we think is neat is sending a message when you swap from an actors main mic to a backup. This way the A2 can see if there's a swap that happened, and you have a record of when that happened. You could even send a [custom event](/reference/osc-api-v1/#chat) along with the chat message so you can search the event logs later to see when you swapped.
+One example we think is neat is sending a message when you swap from an actors main mic to a backup. This way the A2 can see if there's a swap that happened, and you have a record of when that happened. You could even send a [custom event](/reference/osc-api-v1/#custom-event) along with the chat message so you can search the event logs later to see when you swapped.
 
 Open **⋮ → OSC API** on the channel to see its addresses:
 
@@ -59,9 +59,18 @@ Open **⋮ → OSC API** on the channel to see its addresses:
 /sndwrks/server/v1/chat/<channel-id>/clear-alert
 ```
 
-The dialog fills in the real channel id for you, so you can copy the address straight into your console.
+The dialog fills in the real channel id, and your name as the sender, so you can copy the address straight into your console.
+
+There's an optional fourth argument, `<sender-uuid>`, after the priority. Give it a user's ID and the message shows up as that user, name and avatar color included. Without it, the server looks for a user whose name matches `<from>`. If nobody matches, the message still goes through under whatever name you sent. See the [OSC API reference](/reference/osc-api-v1/#chat) for the full details.
 
 ![The OSC API dialog for a chat channel](../../../../../assets/screenshots/chat_osc-api-dialog.png)
+
+## Pop-out window
+<Icon name="star" />
+
+Want chat on its own screen? Click the pop-out button next to your name at the top of the channel list. Chat opens in a separate window with just the channels and messages, no header or tabs, so you can park it on a second monitor and keep working in the main window.
+
+![The chat pop-out window with just channels and messages](../../../../../assets/screenshots/chat_popout.png)
 
 ## Notifications
 <Icon name="star" />

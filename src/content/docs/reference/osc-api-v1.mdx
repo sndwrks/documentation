@@ -92,6 +92,94 @@ This, well, disengages the e-stop. All control functions will resume immediately
 You can set the startup state of the e-stop in `Settings -> System Settings -> E-Stop Enabled on Start`
 :::
 
+### Shutdown
+<Icon name="rocket" />
+This powers off the server, right away. No delay, no confirmation, and no arguments. Every browser connected to the server gets a goodbye message, and a **Server Shutdown** event is logged with the device that sent it.
+
+It only works on sndwrks server hardware. If the server can't control its own power, the message is ignored.
+
+<Aside type="caution">
+There's no undo. Once it's off, someone has to turn it back on at the server. The E-Stop doesn't block this one, so keep it well away from any button that gets pressed during a show.
+</Aside>
+
+**Address**
+```
+/sndwrks/server/v1/power/shutdown
+```
+
+## System
+<Icon name="rocket" />
+
+These commands control the lock screen. Locking turns every sndwrks browser in scope into a full-screen takeover showing your show logo and show name. You can lock everyone at once, or just one user's screens. Lock FOH at house open and leave the other displays up, for example.
+
+These commands only work when the lock screen feature is enabled on your server. If it isn't, the server ignores them.
+
+A few things worth knowing before you cue these:
+
+- **They're safe to repeat.** Locking something that's already locked does nothing and doesn't log anything. Each real change writes one entry to the [Events](/products/sndwrks-local/software/utility#events) log.
+- **A global lock wins.** If everything is locked, unlocking one user doesn't bring their screens back. Unlock all first.
+- **Locks survive a server restart.** If the server goes down with the screens locked, they come back locked.
+- **OSC can't make a browser go fullscreen.** Browsers only allow that after someone clicks. The lock screen still covers the whole window, and it shows an **Enter fullscreen** button for whoever is standing in front of it.
+
+### Lock All Screens
+<Icon name="rocket" />
+
+Locks every sndwrks screen on the server.
+
+**Address**
+```
+/sndwrks/server/v1/system/lock
+```
+
+### Unlock All Screens
+<Icon name="rocket" />
+
+Unlocks every screen. Per-user locks stay in place, so anyone you locked by name stays locked.
+
+**Address**
+```
+/sndwrks/server/v1/system/unlock
+```
+
+### Lock a User's Screens
+<Icon name="rocket" />
+
+Locks every screen signed in as one user. Identify the user by their `uuid` or by their email address. Email matching isn't case sensitive.
+
+**Address**
+```
+/sndwrks/server/v1/system/lock/user/<user-uuid-or-email>
+```
+
+**Examples**
+```
+/sndwrks/server/v1/system/lock/user/019c53a3-e032-7b3b-88cd-02b2d361959a
+/sndwrks/server/v1/system/lock/user/foh@example.com
+```
+
+:::caution
+If no user matches, nothing locks. The server writes a *Lock screen user not found* warning to the Events log instead. Deleted users and service identities never match.
+:::
+
+### Unlock a User's Screens
+<Icon name="rocket" />
+
+Unlocks one user's screens. Same `uuid` or email rules as locking.
+
+**Address**
+```
+/sndwrks/server/v1/system/unlock/user/<user-uuid-or-email>
+```
+
+**Example**
+```
+/sndwrks/server/v1/system/unlock/user/foh@example.com
+```
+
+<Aside type="tip" title="Lock FOH at house open">
+Put a network cue in QLab, or a string command on your console, that sends `/sndwrks/server/v1/system/lock/user/foh@example.com` with your house open cue. Send the matching unlock with your end of show cue.
+</Aside>
+
 ## Devices
 <Icon name="rocket" />
 These api functions control various parameters in the devices tab.
@@ -392,7 +480,7 @@ Sends a message to all chat channels.
 | `sender-name` | No | `"OSC"` | Display name of the sender |
 | `message` | Yes | — | The message content |
 | `priority` | No | `"info"` | Priority level of the message |
-| `sender-uuid` | No | — | UUID of the sending device |
+| `sender-uuid` | No | — | ID of a user to send as. The message shows their name and avatar color. Without it, the server matches `sender-name` to a user instead. |
 
 **Example**
 ```

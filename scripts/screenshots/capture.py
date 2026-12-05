@@ -378,6 +378,10 @@ def run_shot(browser, args, shot, contexts, warned):
     try:
         for pattern in shot.block:
             page.route(pattern, lambda route: route.abort())
+        if shot.reduced_motion:
+            page.emulate_media(reduced_motion="reduce")
+        if shot.init_script:
+            page.add_init_script(shot.init_script)
 
         stage = f"goto {shot.goto}"
         page.goto(url_for(args.base_url, shot.goto), wait_until="domcontentloaded", timeout=30_000)
@@ -427,7 +431,20 @@ def run_shot(browser, args, shot, contexts, warned):
         dump_debug(page, shot)
         return Result(shot, "failed", f"{stage} — {_short(exc)}")
     finally:
+        run_after(page, shot)
         page.close()
+
+
+def run_after(page, shot):
+    """Undo whatever the shot staged. A failure here is shouted, not swallowed:
+    it means the server was left changed and someone has to fix it by hand."""
+    for step in shot.after:
+        try:
+            step.apply(page)
+        except Exception as exc:
+            print(f"\n  !! {shot.name}: cleanup [{step}] failed — {_short(exc)}")
+            print("  !! the server may still be in the staged state; undo it by hand")
+            return
 
 
 def get_context(browser, args, kind, contexts):

@@ -2,8 +2,8 @@
 """Screenshots of the device adoption flow.
 
 Kept out of manifest.py because these shots cannot be captured on demand.
-PendingAdoptionsSection returns null unless a device is actually sitting in the
-adoption queue (PendingAdoptionsSection.tsx), and approving one is a one-shot
+Adoption requests only appear in the discovered devices table while a device
+is actually sitting in the adoption queue, and approving one is a one-shot
 action that empties the queue again — so the state has to be staged by hand
 immediately before a run.
 
@@ -14,28 +14,33 @@ Run them on their own:
 Everything else about a Shot works exactly as it does in manifest.py.
 """
 
-from manifest import SOFTWARE, Shot
-from steps import button, click_sel, text
+from manifest import DISCOVERED_ROWS, SOFTWARE, Shot
+from steps import button, click, click_sel, gone, selector, text
 
-# The section is a plain <section> with CSS-module classes, so the class names
-# are hashed at build time and [class*='pendingAdoptions'] can never match.
-# Anchor on the heading instead — it is stable text the component always renders.
-PENDING_SECTION = "section:has(h2:text-is('Pending adoptions'))"
+# Adoption requests sit at the top of the discovered devices table with an
+# "Adoption request" badge. The badge is a plain span, so its text is the
+# stable anchor.
+ADOPTION_ROW = f"{DISCOVERED_ROWS}:has(span:text-is('Adoption request'))"
 
 STAGED = (
     "A device parked in the adoption queue. Power on an unadopted sndwrks "
-    "sensor and leave it un-approved — without a pending request the whole "
-    "section renders as null and neither shot can be taken."
+    "sensor and leave it un-approved. Without a pending request there is no "
+    "adoption row in the discovered devices table. A sensor with the serial "
+    "of one already adopted shows Re-adopt instead of Adopt."
 )
 
 ADOPTION_SHOTS = [
     Shot(
-        name="adoption_pending-section",
+        name="adoption_discovered-table",
         doc=SOFTWARE + "device-adoption.mdx",
-        alt="The pending adoptions section on the devices page",
+        alt="The discovered devices table on the devices page",
         goto="/devices",
-        ready=[text("Pending adoptions")],
-        clip=PENDING_SECTION,
+        ready=[gone("Loading devices..."), button("New Device")],
+        steps=[
+            click("Discovered devices", exact=False),
+            selector(ADOPTION_ROW),
+            button("Adopt"),
+        ],
         needs=STAGED,
     ),
     # Opens the drawer only. Never add a step that clicks Approve — that adopts
@@ -45,9 +50,10 @@ ADOPTION_SHOTS = [
         doc=SOFTWARE + "device-adoption.mdx",
         alt="The adopt device drawer",
         goto="/devices",
-        ready=[text("Pending adoptions")],
+        ready=[gone("Loading devices..."), button("New Device")],
         steps=[
-            click_sel(f"{PENDING_SECTION} tbody tr", nth=0),
+            click("Discovered devices", exact=False),
+            click_sel(ADOPTION_ROW),
             text("Adopt device"),
             button("Approve"),
         ],

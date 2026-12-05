@@ -36,12 +36,14 @@ The live tab shows the current sensor status and historical trends.
 ### Current Average (PM2.5)
 <Icon name="star" />
 
-This is a 1 second windowed average of all the sensors PM2.5 particulate readings.
+This is a 1 second windowed average of all the sensors PM2.5 particulate readings, in mg/m³ to three decimal places. It reads `--` until data arrives.
+
+The tile's border changes with the level: one state above `0`, another above `0.300` and a third above `0.400`. It's a glance-from-across-the-room indicator, not a trigger.
 
 ### Current Average (Temp)
 <Icon name="star" />
 
-This is a 1 second windowed average of all the sensors temperature readings.
+This is a 1 second windowed average of all the sensors temperature readings. Sensors report in Celsius. The tile shows whole degrees Fahrenheit, or `--` until data arrives.
 
 ### Moving Average
 <Icon name="star" />
@@ -53,7 +55,7 @@ You can adjust the timescale and refresh interval in the top right of the graph.
 ### Individual Sensors
 <Icon name="star" />
 
-Each sensor that has been connected to the server shows up here. This data is realtime and is updated with every reading received from each sensor.
+Each sensor gets a tile with its name, its PM2.5 reading in mg/m³, and its temperature, relative humidity and CO₂ underneath. A reading the sensor doesn't report shows `--`.
 
 ## Triggers
 <Icon name="star" />
@@ -88,7 +90,9 @@ For example, if you really like the look at `0.500`, you'd set that as your trig
 ### Commands
 <Icon name="star" />
 
-This is a list of the commands attached to this trigger.
+This is a list of the commands attached to this trigger. When the trigger decides which way the level is going, every command here sends its message.
+
+Pick a command under **Select a command** and press **Add** to attach it. The cross beside a row removes it. A trigger with no commands won't send anything.
 
 ### Sensors
 <Icon name="star" />
@@ -119,7 +123,9 @@ Clicking a command opens its editor, where the destination and the three message
 ### OSC Destination
 <Icon name="star" />
 
-This is where the command should send it's messages to. Ideally, this device will be set as TCP osc, but UDP works as well since the command will get sent again in 10 seconds.
+This is where the command should send it's messages to. The list offers devices that are a **Network** device type, have **Router** ticked and use the OSC message type. If yours isn't there, check it on the [Devices](/products/sndwrks-local/software/devices/) page.
+
+Ideally, this device will be set as TCP osc, but UDP works as well since the command will get sent again in 10 seconds.
 
 ### Above Message
 <Icon name="star" />

@@ -18,29 +18,29 @@ We are consistently adding new device types, if there's something you want to co
 ## Add a device
 <Icon name="star" />
 
-There's three ways to add devices: manually, via network scan, or by sending a message to the server. We will show the manual process here.
+There's a few ways to add devices: manually, from [discovered devices](#discovered-devices), via network scan, or by sending a message to the server. We will show the manual process here.
 
 sndwrks sensors are the exception — they add themselves and you approve them. See [Device Adoption](/products/sndwrks-local/software/device-adoption).
 
-
-
 <Steps>
 
-1. Open **Devices** and click **New**. An inline editor opens on the right.
+1. Open **Devices** and click **New Device**. The device drawer opens on the right.
 2. Click the heading to rename, click the description to edit. We find it's helpful to add **In** or **Out** to the name to indicate the direction of the device.
-3. Pick a **Device Type**. `Network` and `Sensor` are the generic types; the rest are specific device integrations (e.g. `dnb-audiotechnik_aes70-oca`, `lacoustics_la4x`, `blackmagic_videohub`, `adderlink_x-dip`).
+3. Pick a **Device Type**. **Network** is the generic type; the rest are specific device integrations (e.g. **d&b audiotechnik**, **L-Acoustics LA4X**, **Blackmagic Videohub**, **Adderlink XDIP**). See [Device types](#device-types).
 4. Set **IP Address** and **Port** or other depending on the integrations. For example, the d&b port is automatically set.
 5. Set **Direction** (incoming, outgoing, or both — depending on the integration).
 6. Check **Router** if you want this device to appear as a row or column in the routing matrix.
 7. Check **Enabled** if you want the device to start working immediately.
 8. Optionally select **Transport Type/Message Type** if you checked **Router**.
-9. Press `⏎` to save, or `esc` to discard, or click the buttons there.
+9. Press `⏎` to save, or `esc` to discard, or click **Save** / **Discard** at the bottom of the drawer.
 
 </Steps>
 
 **New Device Page**
 
 ![New device page showing device creation in progress](../../../../../assets/screenshots/devices_new-device.png)
+
+![The Device Type list open on a new device](../../../../../assets/screenshots/devices_type-picker.png)
 
 ### Options
 <Icon name="star" />
@@ -100,33 +100,47 @@ We like eager parsing because it allows us to lower the latency, which we think 
 #### Monitoring
 <Icon name="star" />
 
-There are four device monitoring options right now: **ARP**, **Ping**, **HTTP**, and **OSC**.
+Monitoring checks on a device every so often and shows the result in the **Monitoring** column of the devices table as `up` or `down`. Tick **Monitoring**, pick a **Monitor Type**, and choose a **Check Interval** from 10 seconds to 15 minutes.
+
+There are four monitor types to pick from: **Ping (ICMP)**, **ARP**, **OSC Ping/Pong**, and **HTTP**. Which ones show up depends on what's enabled on your server.
 
 ![The device monitoring options](../../../../../assets/screenshots/devices_monitoring-options.png)
 
-**ARP**
-
-The ARP monitoring sends out arp requests to the target and then we check to see if it responded. This mode is useful if a network device doesn't respond to a ping.
-
-The ARP monitoring will show if the OS is up on the host machine.
-
-**Ping**
+**Ping (ICMP)**
 
 The ping monitoring will send out an ICMP ping to the target. It will show as up when the ping is successful.
 
 Ping monitoring will show if the OS is up. Some network devices will not respond to ping messages.
 
+**ARP**
+
+The ARP monitoring sends out arp requests to the target and then we check to see if it responded. This mode is useful if a network device doesn't respond to a ping.
+
+The ARP monitoring will show if the OS is up on the host machine. It only works for devices on the same subnet as the server.
+
+**OSC Ping/Pong**
+
+The server sends the **Send Address** (e.g. `/ping`) and waits for a reply on the **Expected Reply Address** (e.g. `/pong`). It goes over the device's own transport, TCP or UDP.
+
+OSC monitoring is helpful when you want to check if a specific application is not only up but is also receiving and sending OSC messages.
+
 **HTTP**
 
-The http monitoring will send a request to the entered address, and then check the response to see if it is correct. 
+The http monitoring will send a request to the device's address and the **HTTP Path** you enter, then check the response to see if it is correct.
 
 HTTP monitoring is useful when you want to check if an application is up not just the host machine.
 
-**OSC**
+**Fixed monitors**
 
-The OSC monitoring is a ping/pong check. So, the server sends the first message then waits to see if there's a response that matches the configured address.
+Fixed types already know the best way to check themselves, so the drawer skips the type picker and keeps only **Check Interval**. A hint under it tells you how the device is monitored:
 
-OSC monitoring is helpful when you want to check if a specific application is not only up but is also receiving and sending OSC messages.
+- **AES70/OCA** and **d&b audiotechnik** use an **OCA** query over the device's own control connection. If it answers, it's up.
+- **Show Technologies Combo 8** uses an OSC query.
+- **Adderlink XDIP** uses an HTTPS check, and **L-Acoustics LA4X** an HTTP check.
+- **Blackmagic Videohub**, **Blackmagic ATEM**, and **Linea Research (Tipi)** use ping.
+- **Clear-Com Arcadia** uses its own logged-in session, which is also where its health readings come from.
+
+![Monitoring on a d&b device, where the monitor type is fixed](../../../../../assets/screenshots/devices_monitoring-fixed.png)
 
 #### VNC
 <Icon name="star" />
@@ -135,18 +149,217 @@ If the device is a machine with a screen, you can turn on VNC here and open a re
 
 Full details on [Device VNC](/products/sndwrks-local/software/device-vnc).
 
+## Device types
+<Icon name="star" />
+
+Most types are fixed. Pick one and the app sets the port, direction, transport and monitor type for you, and hides those fields. **Network** asks for them.
+
+| Type | What it talks to |
+|---|---|
+| **Network** | Anything that speaks OSC, TCP or UDP |
+| **sndwrks Sensor** | A haze watch sensor. Adopted, not added by hand. See [Device Adoption](/products/sndwrks-local/software/device-adoption/) |
+| **Boop** | A Stream Deck connected through Boop. See [Control Surfaces](/products/sndwrks-local/software/control-surfaces/) |
+| **Adderlink XDIP** | The XDIP's REST API |
+| **Blackmagic Videohub** | Videohub control |
+| **Blackmagic ATEM** | ATEM switcher control |
+| **L-Acoustics LA4X** | The LA4X's REST API |
+| **Linea Research (Tipi)** | Tipi amplifier control |
+| **AES70/OCA Generic Device (port 65000)** | Any AES70 device on port 65000 |
+| **d&b audiotechnik** | d&b amplifiers over AES70/OCA |
+| **Show Technologies Combo 8** | The ShowIO Digital Combo 8 over OSC |
+| **Clear-Com Arcadia** | The Arcadia station's REST API |
+
+An adopted device lets you edit its name, description and **Enabled**. Everything else comes from the adoption.
+
+### Adderlink XDIP
+<Icon name="star" />
+
+The XDIP's API needs a password. Enter it in **Access Password**. Once it's saved the field says **Password set** and the password is never shown again.
+
+### L-Acoustics LA4X
+<Icon name="star" />
+
+The LA4X wants a **HTTP Username** and **HTTP Password**. Once they're saved the fields read **Credentials set**.
+
+### AES70/OCA
+<Icon name="star" />
+
+Two types use AES70: **AES70/OCA Generic Device (port 65000)** and **d&b audiotechnik**. Both keep a connection open to the device and watch it with an OCA query.
+
+If the server fails to connect several times in a row, it stops trying. The drawer shows **Connection paused after N failed attempts.** with a **Retry connection** button. Fix whatever is wrong (cable, address, the device itself), then click it.
+
+You can only have one AES70 device per IP address. A second one shows **Another AES70 device already uses this IP address.** and won't save.
+
+### d&b audiotechnik
+<Icon name="star" />
+
+**Wink** makes the amp identify itself so you can find it in the rack. Click it, go and look, then click **Stop Wink**.
+
+![The device editor for a d&b audiotechnik amplifier, with the Wink button](../../../../../assets/screenshots/devices_editor-dnb.png)
+
+### Linea Research (Tipi)
+<Icon name="star" />
+
+The port, direction, transport and monitoring are all fixed, so there's nothing to set but the address. What you can send it is covered in [Macros](/products/sndwrks-local/software/macros/#linea-research-tipi).
+
+### Show Technologies Combo 8
+<Icon name="star" />
+
+The [Combo 8](https://www.show-technologies.com/store/p/s08dc) replies to a port it was last told about. The server keeps that pointed at itself. If it has to change the port, the drawer shows a caution:
+
+> The reply port on this Combo 8 was updated. Power-cycle it once to apply the change; its commands will fail until then.
+
+Then, after a power-cycle the Combo 8 will have the correct port.
+
+![The device editor for a Show Technologies Combo 8, with the subscribe control](../../../../../assets/screenshots/devices_editor-combo8.png)
+
+**Subscribe to Combo 8** asks the unit to tell the server when one of its terminals changes, so you don't have to poll it. Once it's on, the button reads **Unsubscribe** and a **Subscribed** tick shows next to it. The button only shows on a device you've already saved.
+
+### Clear-Com Arcadia
+<Icon name="star" />
+
+<Aside type="tip" title="In preview">
+Clear-Com Arcadia support is in preview. If this is something you want on your show, [get in touch on Discord](https://discord.gg/Fe3mPqwxyn) or through our [contact page](https://www.sndwrks.com/contact) and we'll talk through it with you.
+</Aside>
+
+Enter the station's login in **Arcadia Username** and **Arcadia Password**. Once they're saved the fields read **Credentials set**.
+
+![The device editor for a Clear-Com Arcadia, with its credentials and monitoring](../../../../../assets/screenshots/devices_editor-arcadia.png)
+
+Monitoring is fixed. Fans, temperatures, firmware, the clock, licenses and allocation show up under **Health** in the [overview's device monitoring drawer](/products/sndwrks-local/software/overview/#device-monitoring), along with a list of beltpacks.
+
+The Arcadia drawer also has a **Beltpack alerts** section.
+
+| Field | What it does |
+|---|---|
+| **Low battery (%)** | Flags a beltpack below this battery level. 0 to 100. Starts at 20. |
+| **Low link quality (%)** | Flags a beltpack below this link quality. 0 to 100. Starts at 30. |
+| **Samples before alerting** | How many checks in a row have to be low before it flags. 1 to 20. Starts at 3. |
+
+The section has its own **Discard** and **Save**, separate from the device's. It shows on a saved Arcadia.
+
+What you can send it is covered in [Macros](/products/sndwrks-local/software/macros/#clear-com-arcadia).
+
+### Saved credentials
+<Icon name="star" />
+
+A saved password belongs to the address, port and type it was entered for. Change any of those and the server throws the old one away, so you'll need to enter the credentials again. That stops someone who can edit a device, but doesn't know its password, from pointing it at their own machine to catch the login.
+
 ## Deleting a device
 <Icon name="star" />
 
 You may not want a device to stay forever. Well, we have a unique solution to that: the Delete Button! Wow!
 
-Open the device and click the delete icon; a confirmation appears at the bottom of the editor. Then confirm that and it's gone! As a note, we do NOT have undo so this is a permanent action. Give us a call if you need something restored.
+Open the device and click **Delete** at the bottom of the drawer; a confirmation appears in its place. Click **Confirm Delete** and it's gone! As a note, we do NOT have undo so this is a permanent action. Give us a call if you need something restored.
+
+To delete a bunch at once, tick them in the table and click **Delete** in the toolbar. **Enable** and **Disable** work the same way.
+
+Deleting an adopted sensor also revokes its credentials, so it has to be [adopted](/products/sndwrks-local/software/device-adoption) again to reconnect.
 
 ![Confirming deletion of a device](../../../../../assets/screenshots/devices_delete-confirm.png)
 
 ## Connection state
 <Icon name="star" />
 
-Each device row shows its live state in the **Status** column: `disconnected`, `connecting`, or `connected`.
+Each device row shows its live state in the **Network Status** column: **Active**, **Connecting**, **Inactive**, or **Error**.
 
-This will only stay connected if the server can maintain a persistent connection to the device in question. UDP for example is inherently stateless, so it will never say connected or may momentarily say it's connected.
+This will only stay connected if the server can maintain a persistent connection to the device in question. UDP for example is inherently stateless, so it will never say active or may momentarily say it's active.
+
+## Search and filter
+<Icon name="star" />
+
+The search box at the top of the page matches on name, description, and IP address.
+
+The filter button on the right narrows the list by **Device Type**, **Network Status**, and **Direction**. The type list only shows types you actually have.
+
+![The devices filter popover](../../../../../assets/screenshots/devices_filter-popover.png)
+
+## Discovered devices
+<Icon name="star" />
+
+The **Discovered devices (N)** button next to the search box opens a table of things the server has found on the network but you haven't added yet. It shows two kinds of rows:
+
+![The discovered devices table open above the devices list](../../../../../assets/screenshots/devices_discovered-table.png)
+
+- **Adoption requests** from sndwrks sensors. These sit at the top with an **Adopt** button. See [Device Adoption](/products/sndwrks-local/software/device-adoption).
+- **Services found over mDNS**, if this feature is enabled on your server. d&b gear comes first, then other AES70 devices (marked **Generic AES70**), then everything else (marked **Other**).
+
+Anything whose IP address already belongs to one of your devices is hidden, so a row disappears as soon as you add it. Something that has dropped off the network fades out and shows when it was last seen.
+
+You don't need to refresh. The list keeps itself up to date while you're on the page.
+
+**Add**
+
+Click **Add** on a row:
+
+- **Recognized devices** (d&b and AES70) are added straight away with the name, IP address, and port filled in.
+- **Everything else** opens **Add Device from Scan**. The name is filled in from the hostname; pick a **Device Type**, set a **Port** if the type needs one, and click **Add Device**.
+
+![The Add Device from Scan dialog opened from a discovered device](../../../../../assets/screenshots/devices_add-from-discovered.png)
+
+Either way the new device starts out disabled, so open it, check the settings, and tick **Enabled** when you're ready.
+
+**Permissions**
+
+The mDNS rows need `devices.view` and **Add** needs `devices.create`. Adoption rows have their [own permissions](/products/sndwrks-local/software/device-adoption#permissions).
+
+## Sensor network settings
+<Icon name="star" />
+
+Adopted sndwrks sensors have a **Network** section in their drawer instead of the usual connection settings, if this feature is enabled on your server. It lets you move a sensor to a different address without walking over to it.
+
+The top of the section shows what the sensor reports right now: a mode badge, the interface, its addresses, gateway, and nameservers. The modes are:
+
+- **DHCP** — it got an address from a DHCP server.
+- **Static** — it's on an address you set.
+- **Auto-joined** — there was no DHCP, so it found the server on its own and picked a free address on the server's subnet.
+- **Link-local** — it only has a `169.254.x.x` address.
+
+More than one address is normal. A sensor keeps its link-local address alongside the one it joined on.
+
+If the sensor is offline, you'll see **Waiting for the device…** until it answers.
+
+![The Network section of an adopted sensor](../../../../../assets/screenshots/devices_sensor-network.png)
+
+### Change the address
+<Icon name="star" />
+
+<Steps>
+
+1. Open the sensor and scroll to **Network**.
+2. Tick **DHCP** to hand addressing back to your DHCP server, or untick it to set a static address.
+3. For a static address, fill in **IP Address (CIDR)** (e.g. `10.0.0.50/24`), and optionally **Gateway** and **Nameservers** (comma-separated).
+4. Click **Apply**. **Cancel** puts the fields back to what the sensor reports.
+
+</Steps>
+
+The form checks a few things before it'll apply:
+
+- The prefix has to be between `/8` and `/30`, and the gateway has to be inside that subnet.
+- If the address already belongs to this server or another device, **Apply** stays disabled until you pick a different one.
+- If the address isn't on any subnet this server is on, you get a warning first. The sensor may become unreachable once it moves, so only click **Apply Anyway** if the two subnets are routed to each other.
+
+![The warning shown before moving a sensor outside the server's subnets](../../../../../assets/screenshots/devices_sensor-network-outside-subnet.png)
+
+### The safety net
+<Icon name="star" />
+
+When you apply a change, the sensor moves to the new address and then waits to hear back from the server. If the server can't reach it in time, the sensor puts its old settings back on its own. A typo won't strand it.
+
+While that's happening a dialog shows **Waiting for the sensor to come back…** with a countdown. The sensor will drop off and reconnect; that's expected.
+
+<Aside type="caution">
+Don't power-cycle the sensor while the countdown is running.
+</Aside>
+
+It ends one of three ways:
+
+- **Network change applied.** The sensor is on its new address.
+- **The sensor reverted to its previous network configuration.** It didn't reconnect in time. Check the address, gateway, and cabling, then try again.
+- **The sensor rejected the network change.** Check the address and try again.
+
+### Permissions
+<Icon name="star" />
+
+- `devices -> network -> view` shows the **Network** section.
+- `devices -> network -> edit` lets someone change it.

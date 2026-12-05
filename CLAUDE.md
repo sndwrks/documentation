@@ -41,6 +41,8 @@ sidebar: [
 ]
 ```
 
+The **Software** section is listed by hand, grouped and ordered like the tabs in the sndwrks local app (Overview, Haze Watch, Router, Macros, Devices, Chat, Utility, Settings). A new page under `products/sndwrks-local/software/` must be added to that list in `astro.config.mjs` or it will not appear in the sidebar.
+
 ## Adding Content
 
 Add `.md` or `.mdx` files to `src/content/docs/`. Each file needs frontmatter with at least `title`. MDX files can import and use Starlight components (e.g., `<Card>`, `<CardGrid>`).

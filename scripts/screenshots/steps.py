@@ -282,6 +282,22 @@ class Fill(Step):
         return f'fill "{self.label}"'
 
 
+class FillSelector(Step):
+    """Fill an input found by selector, for inputs with no textbox role or
+    accessible name to go by (a type=search box, for one)."""
+
+    def __init__(self, selector, value, timeout=DEFAULT_TIMEOUT):
+        super().__init__(timeout)
+        self.selector = selector
+        self.value = value
+
+    def apply(self, page):
+        page.locator(self.selector).first.fill(self.value, timeout=self.timeout)
+
+    def __str__(self):
+        return f"fill {self.selector}"
+
+
 class Check(Step):
     def __init__(self, label, exact=True, timeout=DEFAULT_TIMEOUT):
         super().__init__(timeout)
@@ -354,6 +370,7 @@ selector = WaitSelector
 sleep = Sleep
 hover = Hover
 fill = Fill
+fill_sel = FillSelector
 check = Check
 press = Press
 scroll_to = ScrollTo

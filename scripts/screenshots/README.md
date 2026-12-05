@@ -38,10 +38,10 @@ uv run --group screenshots scripts/screenshots/capture_adoption.py
 ```
 
 They are separate because they cannot be captured on demand.
-`PendingAdoptionsSection` renders `null` unless a device is actually sitting in
-the adoption queue, and approving one empties the queue again — so the state has
-to be staged by hand right before the run, and a full `capture.py` run would
-otherwise fail two shots every time.
+Adoption requests only show in the discovered devices table while a device is
+actually sitting in the adoption queue, and approving one empties the queue
+again — so the state has to be staged by hand right before the run, and a full
+`capture.py` run would otherwise fail two shots every time.
 
 A default run captures `docs` only. Use `--manifest all` for everything.
 
@@ -58,7 +58,10 @@ skip the pause entirely. Force the pause again with `--fresh` — do that whenev
 you load a different show file, since the harness has no way to tell what data
 is loaded.
 
-Once a session exists you can run `--headless`.
+Once a session exists, run `--headless`. A headed browser window that sits
+behind other windows gets its rendering throttled, and Playwright's clicks then
+time out waiting for elements to settle — navigation-only shots still capture,
+so the failures look selective and are easy to misread as broken selectors.
 
 The session is stored per run, not per engine, so switching `--browser` after
 signing in reuses the same cookie jar. If the app rejects it, re-run with
@@ -121,6 +124,12 @@ The step vocabulary lives in `steps.py`: `click`, `click_if`, `click_sel`,
 At the top of `manifest.py` is a block of show-file bindings — `DEMO_MACRO`,
 `OSC_TRIGGER`, `DEMO_CHANNEL` and friends. Rename those to match whatever you
 actually build rather than editing individual shots.
+
+The demo data set those names refer to (every device type, the macro parts and
+macros behind the `docs-refresh` shots) is defined in
+`specs/docs-refresh/00-overview.md` §3.1 and built through the app's UI, then
+exported as a `.sdwx`. The Multicast and mDNS shots also need sndwrks system
+control connected, and no shot changes whether an output or macro is enabled.
 
 ## Notes on the app
 

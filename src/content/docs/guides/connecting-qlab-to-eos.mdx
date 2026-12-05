@@ -1,0 +1,159 @@
+---
+title: Connecting QLab to Eos
+description: Sending and receiving OSC between QLab and an ETC Eos console
+---
+
+import { Steps, Icon } from '@astrojs/starlight/components';
+
+This guide gets QLab firing Eos cues, and Eos firing QLab cues, with sndwrks local in the middle.
+
+Addresses below are examples. The sndwrks local server is `10.100.20.10`, the QLab machine is `10.100.20.20` and the Eos console is `10.100.20.30`. Swap in your own.
+
+## Overview
+<Icon name="open-book" />
+
+You end up with QLab and Eos both talking to the server, and the server routing between them.
+
+Why not point them at each other? Because then you can't see what was sent. With the server in the middle you get every message in the [Messages tab](/products/sndwrks-local/software/router/#messages), you can filter what gets through, you can also toggle between main and backup machines or desks.
+
+## Setup
+<Icon name="open-book" />
+
+Everything here uses OSC over TCP. A cue firing is a single message that has to arrive, which is what TCP is for. Read [UDP vs TCP](/guides/udp-vs-tcp/) if you want the long version.
+
+The server listens for TCP on port `52001` unless you've changed it. You'll find it in [Settings](/products/sndwrks-local/software/settings/#network-server-ports), under **Router**. QLab and Eos both send to that port.
+
+We make three devices:
+
+| Device | Direction | IP Address | Port | Ignore port |
+|---|---|---|---|---|
+| `QLab` | Bidirectional | `10.100.20.20` | `53000` | On |
+| `Eos In` | Incoming | `10.100.20.30` | Any | On |
+| `Eos Out` | Outgoing | `10.100.20.30` | `8001` | Off |
+
+QLab can be one bidirectional device. It listens on port `53000`, so that's where the server sends. But when QLab sends, it uses a different port every time, so the server can't match it by port. [Ignore port](/products/sndwrks-local/software/devices/#ignore-port) tells the server to match QLab by IP address alone.
+
+Eos is best setup not bidirectional. The TCP connection on the Eos server will close meaning eos can't send out on that connection unless the server continuously sends messages which is why we recommend using the **OSC TCP Clients**.
+
+For each device, repeat these steps.
+
+<Steps>
+
+1. Open **Devices** and click **New Device**. The device drawer opens on the right.
+2. Click the heading to rename, click the description to edit. We find it's helpful to add **In** or **Out** to the name to indicate the direction of the device.
+3. Pick a **Device Type** of **Network**.
+4. Set **IP Address** and **Port** from the table above.
+5. Check **Router** so the device appears in the routing matrix.
+6. Set **Direction** from the table above, and check **Ignore Port** where the table says so.
+7. Check **Enabled** so the device starts working immediately.
+8. Set **Transport Type** to TCP and **Message Type** to OSC.
+9. Press `⏎` to save, or `esc` to discard, or click **Save** / **Discard** at the bottom of the drawer.
+
+</Steps>
+
+Now make the crosspoints in the Router. Do this once for QLab to Eos, and once for Eos to QLab.
+
+<Steps>
+
+1. Click on the crosspoint you want to activate. For QLab to Eos that is where `QLab` meets `Eos Out`.
+2. Check **Enabled**
+3. Optionally adjust the name and description. We autofill a name like `QLab → Eos Out TCP`
+4. Add filters if you want them.
+5. Press `⏎` to save, or `esc` to discard, or click the buttons there.
+
+</Steps>
+
+For Eos to QLab, the crosspoint is where `Eos In` meets `QLab`.
+
+### Eos settings
+<Icon name="open-book" />
+
+On the console, go to **Setup**, choose **System**, then **Show Control**, then **OSC**.
+
+![The Eos OSC settings with RX and TX enabled, TCP mode set to SLIP, a TCP server port and a TCP client](../../../assets/qlab-to-eos/eos-show-control-settings.png)
+
+- Set **OSC RX** and **OSC TX** to Enabled.
+- Set **OSC TCP Mode** to SLIP (v1.1). Eos defaults to Packet Length (v1.0). sndwrks local frames OSC over TCP with SLIP, so the two have to match.
+- Set **OSC TCP Server Ports** to `8001`. This is the port Eos listens on, and the **Port** on your `Eos Out` device.
+- Set **OSC TCP Clients** to the server's address and TCP port, `10.100.20.10:52001`. This is how Eos sends to the server.
+
+The UDP port settings on that screen don't matter here.
+
+### QLab settings
+<Icon name="open-book" />
+
+QLab needs a patch to send through, and permission for the server to control it.
+
+Open **Workspace Settings**, then **Network**. There are two tabs.
+
+On **Network Outputs**, click **New Network Patch**. Set **Type** to OSC Message, **Network** to TCP, and **Destination** to the server's address and TCP port: `10.100.20.10` and `52001`.
+
+![The QLab Network Outputs tab with an OSC Message patch over TCP pointing at the server on port 52001](../../../assets/qlab-to-eos/qlab-network-settings.png)
+
+On **OSC Access**, make sure incoming OSC is allowed. Then, in the **No Passcode** row, check **Control** so the server can start and stop cues. They are all unchecked by default, and QLab ignores anything from a client it hasn't been told to trust.
+
+## Sending OSC from QLab to Eos
+<Icon name="open-book" />
+
+In QLab, make a Network cue. In its **Settings** tab, pick the patch you just made and type the Eos address into the message field.
+
+![A QLab Network cue using the sndwrks-server patch to send /eos/cue/1/5/fire](../../../assets/qlab-to-eos/qlab-osc-message.png)
+
+To fire a cue, send:
+
+```
+/eos/cue/1/5/fire
+```
+
+That fires cue 5 in cue list 1. Change the numbers to suit.
+
+To press Go, send:
+
+```
+/eos/key/go_0
+```
+
+Firing a cue by number is the safer of the two. Go fires whatever is next, which may not be what you meant if the console is in a different cue.
+
+Fire the QLab cue. Then open **Router** and click the **Messages** tab. The message shows up there, and you can search for `eos` to find it. If it arrived but Eos did nothing, the problem is on the Eos side. If it never arrived, see below.
+
+## Sending OSC from Eos to QLab
+<Icon name="open-book" />
+
+Eos can send an OSC string when a cue runs. There are two ways to set it.
+
+To send a string from one cue, put it on that cue. On the console:
+
+```
+[Cue] [5] {Execute} {More SK} {String} /cue/17/start [Enter]
+```
+
+Eos sends `/cue/17/start` when cue 5 runs, and QLab starts its cue 17.
+
+To send one for every cue, set **OSC Cue Send String** on the same OSC setup screen. It takes a template, where `%1` is the Eos cue number:
+
+```
+/cue/%1/start
+```
+
+With that, Eos cue 5 starts QLab cue 5.
+
+To press Go on the QLab workspace instead, send:
+
+```
+/go
+```
+
+QLab sends an address with no workspace in it to every open workspace on that port. Keep one workspace open, or expect them all to go.
+
+Run the Eos cue. Check the **Messages** tab on the **Router** the same way. Then look at QLab.
+
+## If nothing happens
+<Icon name="open-book" />
+
+- **Wrong port.** QLab and Eos send to the server on `52001`. The server sends to QLab on `53000` and to Eos on its **OSC TCP Server Ports** value.
+- **UDP against TCP.** Everything in this guide is TCP. See [UDP vs TCP](/guides/udp-vs-tcp/).
+- **TCP mode.** Eos has to be on SLIP (v1.1). On Packet Length (v1.0) the connection opens and nothing gets through.
+- **QLab access.** Nothing happens in QLab if **OSC Access** doesn't allow it.
+- **Device disabled.** Check **Enabled** is on for all three devices.
+- **No crosspoint.** The device exists but nothing joins them. Check the crosspoint is **Enabled**, and that no filter is blocking the address.

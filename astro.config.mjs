@@ -106,8 +106,80 @@ export default defineConfig({
           items: [{ autogenerate: { directory: 'products/sndwrks-local/server-hardware' } }]
         },
         {
+          // ordered like the tabs in the sndwrks local app, one group per tab even
+          // when a tab has a single page. listed by hand, so a new software page
+          // has to be added here to show up in the sidebar.
           label: 'Software',
-          items: [{ autogenerate: { directory: 'products/sndwrks-local/software' } }]
+          items: [
+            'products/sndwrks-local/software/getting-started',
+            'products/sndwrks-local/software/what-is-it',
+            'products/sndwrks-local/software/quick-setup',
+            {
+              label: 'Overview',
+              collapsed: true,
+              items: [
+                'products/sndwrks-local/software/overview',
+                'products/sndwrks-local/software/network-topology',
+              ],
+            },
+            {
+              label: 'Haze Watch',
+              collapsed: true,
+              items: [
+                'products/sndwrks-local/software/haze-watch',
+              ],
+            },
+            {
+              label: 'Router',
+              collapsed: true,
+              items: [
+                'products/sndwrks-local/software/router',
+              ],
+            },
+            {
+              label: 'Macros',
+              collapsed: true,
+              items: [
+                'products/sndwrks-local/software/macros',
+                'products/sndwrks-local/software/atem-supersource',
+              ],
+            },
+            {
+              label: 'Devices',
+              collapsed: true,
+              items: [
+                'products/sndwrks-local/software/devices',
+                'products/sndwrks-local/software/device-adoption',
+                'products/sndwrks-local/software/device-vnc',
+                'products/sndwrks-local/software/control-surfaces',
+              ],
+            },
+            {
+              label: 'Chat',
+              collapsed: true,
+              items: [
+                'products/sndwrks-local/software/chat',
+              ],
+            },
+            {
+              label: 'Utility',
+              collapsed: true,
+              items: [
+                'products/sndwrks-local/software/utility',
+              ],
+            },
+            {
+              label: 'Settings',
+              collapsed: true,
+              items: [
+                'products/sndwrks-local/software/settings',
+                'products/sndwrks-local/software/users-and-permissions',
+                'products/sndwrks-local/software/cloud',
+              ],
+            },
+            'products/sndwrks-local/software/assistant',
+            'products/sndwrks-local/software/e-stop',
+          ],
         }
       ]
     },

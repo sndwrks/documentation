@@ -16,24 +16,26 @@ Once adopted, a device has its own identity on your server. Nothing is shared be
 
 <Steps>
 1. **Plug it in.** Put the sensor on the show network and power it up. It'll find the server and ask to be adopted.
-2. **Open Devices.** A **Pending adoptions** section appears at the top of the page with a count badge. It's only there when something is actually waiting.
-3. **Find your device in the list.** Each row shows Model, Serial, Firmware, Source IP, and when it asked. If you're adopting a bunch of identical sensors, the serial is how you tell them apart.
-4. **Click the row.** The **Adopt device** drawer opens with those details plus an expiry.
-5. **Enter the setup code.** You'll find this in the [cloud app](https://app.sndwrks.com) in the system page.
+2. **Open Devices.** Next to the search box there's a **Discovered devices (N)** button. The number counts everything waiting in there, including your sensor.
+3. **Open the list.** Click **Discovered devices** and a table opens above your devices. Adoption requests sit at the top with an **Adoption request** badge, showing the model, serial, firmware, address, and when it asked. If you're adopting a bunch of identical sensors, the serial is how you tell them apart.
+4. **Click Adopt.** The **Adopt device** drawer opens with those details plus an expiry. Clicking the row does the same thing.
+5. **Enter the setup code.** It's 8 digits. You'll find it in the [cloud app](https://app.sndwrks.com) on the system page.
 6. **Approve.** The server issues the device its credentials and it joins your device list. **Reject** if you weren't expecting the request.
 </Steps>
 
-The pending section at the top of the Devices page (steps 2 and 3):
+The discovered devices table (steps 2 and 3). Adoption requests show up as rows in this table, alongside anything else the server has found on the network. See [Discovered devices](/products/sndwrks-local/software/devices#discovered-devices) for the rest of the rows:
 
-![The pending adoptions section on the devices page](../../../../../assets/screenshots/adoption_pending-section.png)
+![The discovered devices table on the devices page](../../../../../assets/screenshots/adoption_discovered-table.png)
 
-And the drawer that opens when you click a row (steps 4 through 6):
+And the drawer that opens when you click **Adopt** (steps 4 through 6):
 
 ![The adopt device drawer](../../../../../assets/screenshots/adoption_drawer.png)
 
 <Aside type="caution">
-If a device with the same serial is already adopted, the drawer says so before you approve: continuing **replaces** the existing device and revokes its old credentials.
+If a device with the same serial is already adopted, the button reads **Re-adopt** and the drawer warns you before you approve: continuing **replaces** the existing device and revokes its old credentials.
 </Aside>
+
+Deleting an adopted device revokes its credentials too. To bring it back, it has to go through adoption again.
 
 ## Why the setup code
 <Icon name="star" />
@@ -47,6 +49,12 @@ This process is similar to ones used by other IoT devices.
 ## Permissions
 <Icon name="star" />
 
-Adoption has its own [permissions](/products/sndwrks-local/software/users-and-permissions), separate from the rest of the Devices page: *view* the pending list, *approve*, and *reject*. Handy when the person plugging in the sensors isn't the person who should be deciding what joins the show.
+Adoption has its own [permissions](/products/sndwrks-local/software/users-and-permissions), separate from the rest of the Devices page:
 
-Without the view permission the Pending adoptions section doesn't appear at all.
+- `devices -> adoption -> view` shows adoption requests in the **Discovered devices** table.
+- `devices -> adoption -> approve` lets someone click **Adopt** and **Approve**.
+- `devices -> adoption -> reject` lets someone **Reject**.
+
+Handy when the person plugging in the sensors isn't the person who should be deciding what joins the show.
+
+Without the view permission, adoption requests don't show up at all.

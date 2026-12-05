@@ -16,7 +16,7 @@ This guide presumes that you've already done the [hardware setup](/products/sndw
 ## Get the App Up
 <Icon name="star" />
 
-We'll find the IP address of the server and open the UI in the browser. You can also connect via the mDNS resolved address: `https:/sndwrks-server-<number>`.
+We'll find the IP address of the server and open the UI in the browser. You can also connect via the mDNS resolved address: `https://sndwrks-server-<number>.local`.
 
 <Aside type="note" icon="information">
 When you first connect the browser, you'll see a note about the certificate not being trusted. This is because we generate the certificates on the server. 
@@ -31,7 +31,7 @@ Go ahead and tell the browser it's ok to trust the website.
 2. **Find it on the network**<br/> There are two options: Link-local or DHCP.<br/>`Link Local`<br/>If you don't have DHCP or are plugged in directly, this port has a [link-local address](https://en.wikipedia.org/wiki/Link-local_address) assigned of `169.254.1.1`. If your computer doesn't have a link-local address, set one like `169.254.1.99`.<br/>`DHCP`<br/> If you're plugging into the network with DHCP, this port is defaulted to have DHCP enabled and it will (hopefully) an IP address. Use an IP scanner to find the server or look in your DHCP server to see the address.
 </Steps>
 <Steps>
-3. **Open the web app**<br/> Use the IP address from Step 2 (either the DHCP address or `169.254.1.1`) and type that into a browser or type in the resolved mDNS address `https://sndwrks-server-<number>`.
+3. **Open the web app**<br/> Use the IP address from Step 2 (either the DHCP address or `169.254.1.1`) and type that into a browser or type in the resolved mDNS address `https://sndwrks-server-<number>.local`.
 4. **Sign in**<br/> The first screen you'll meet is the sign-in gate. If you already have an account, sign in. If not, click **Register** and enter the three-word magic code from the system page in the [cloud app](https://app.sndwrks.com). The magic code is shown in the admin panel for your system. More on this in [Users & Permissions](/products/sndwrks-local/software/users-and-permissions).
 5. **Celebrate?**<br/> You should land on the homepage of the server website. If not, well heck. We'd recommend confirming your computer network settings, cabling, and the address in the browser. If you're still having trouble reach out on [Discord](https://discord.gg/Fe3mPqwxyn) or our [Contact page](https://www.sndwrks.com/contact).
 </Steps>
@@ -76,13 +76,14 @@ We recommend that if you're using DHCP you reserve the IP Address in your DHCP s
 
 The devices feature is the core of the software. This is how the server knows what it can communicate with.
 
-There's two ways to add devices.
+There's three ways to add devices.
 
 1. Add manually. We recommend this path if you only want to add one or two devices now.
 2. Add from the network scanner. We recommend this path if you have lots of devices.
+3. Add from mDNS discovery. We recommend this path for gear that announces itself, like d&b amps and other AES70 devices.
 
 <Tabs>
-  <TabItem label="Add manually">
+  <TabItem label="Manually">
     <Steps>
       1. Navigate to the devices page
       2. Click `+ New`
@@ -93,7 +94,7 @@ There's two ways to add devices.
 
     ![New device page showing device creation in progress](../../../../../assets/screenshots/devices_new-device.png)
   </TabItem>
-  <TabItem label="Add via network scanner">
+  <TabItem label="Network Scanner">
     <Steps>
       1. Navigate to the utilities page
       2. Select the `network` tab if not selected
@@ -103,8 +104,24 @@ There's two ways to add devices.
       6. Select the subnet you'd like to add devices from if you scanned multiple
       7. Click add devices.
     </Steps>
-      **New Device from Scan**
-      ![New device from network scan page showing adding a device in progress](../../../../../assets/screenshots/new-device-from-scan.png)
+    **Scan Results**
+
+    ![Network scan results](../../../../../assets/screenshots/utility_scan-results.png)
+  </TabItem>
+  <TabItem label="mDNS Discovery">
+    <Steps>
+      1. Navigate to the devices page
+      2. Click `Discovered devices` next to the search box
+      3. Find your device in the table. d&b gear is listed first, then other AES70 devices, then everything else.
+      4. Click `Add` on its row
+      5. d&b and AES70 devices are added straight away. For anything else, pick a device type, set a port if it needs one, and click `Add Device`.
+      6. Open the new device, check the settings, and tick `Enabled`. Discovered devices start out disabled.
+    </Steps>
+    **Discovered Devices**
+
+    ![The discovered devices table open above the devices list](../../../../../assets/screenshots/devices_discovered-table.png)
+
+    More on this in the [devices docs](/products/sndwrks-local/software/devices/#discovered-devices).
   </TabItem>
 </Tabs>
 
