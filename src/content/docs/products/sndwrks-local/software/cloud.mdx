@@ -26,6 +26,17 @@ It does, however, keep a connection to sndwrks cloud.
 
 **The assistant's model calls**, if the [Assistant](/products/sndwrks-local/software/assistant) is enabled.
 
+**An analytics summary**, if that's enabled. Every few minutes the server sends a roll-up of the numbers behind the [Analytics](/products/sndwrks-local/software/overview#analytics) view: how many messages and bytes went through each protocol and network interface, how long routing took, and how many devices were connected, up, or down. It's counts and timings only. If the link drops, a few hours of summaries wait on the server and go up when it's back.
+
+## Features from the cloud
+<Icon name="star" />
+
+The cloud also tells your server which features are turned on. That's how a feature shows up on your server without an update, and it's what follows your [subscription](#subscription).
+
+The server checks in for changes regularly. Most changes take effect straight away, and every open browser updates on its own without a refresh. A few need a server restart. When that happens you'll see a **Feature change needs a restart** entry in the [Events](/products/sndwrks-local/software/utility#events) log.
+
+The server remembers the last set of features it got. If the cloud can't be reached, or the server restarts while it's offline, it carries on with what it had.
+
 ## Backups to the cloud
 <Icon name="star" />
 
@@ -40,7 +51,11 @@ A failed upload doesn't lose the backup. It's still on your server, and the next
 ## Subscription
 <Icon name="star" />
 
-**Settings → Global** shows a **Subscription** panel: a status light, a label, and the date your subscription will end.
+**Settings → Global** shows a **Subscription** panel: a status light, a label, **Until** (the date your subscription runs to, or **Open-ended**), and **Last verified** (the last time the server confirmed it with us).
+
+![The Subscription panel in global settings](../../../../../assets/screenshots/cloud_subscription-panel.png)
+
+If the server can't reach the cloud you'll also see *Cloud unreachable — using the license verified above.* That's fine. The server keeps going on what it last confirmed.
 
 The states:
 
@@ -51,8 +66,10 @@ The states:
 | **Features disabled** | The grace period ran out. Features are turned off. |
 | **Stopped (E-STOP)** | The server has engaged its own [e-stop](/products/sndwrks-local/software/e-stop). |
 | **Clock problem — enforcement paused** | The server's clock isn't trustworthy, so it has stopped enforcing rather than acting on a bad date. |
-| **Unknown** | The server hasn't established a subscription state yet. |
+| **No license on record** | The server hasn't established a subscription state yet. |
 
+
+The **License** light in the [status bar](/products/sndwrks-local/software/overview#the-status-bar) shows the same thing at a glance. Green is **Active**. Orange is a grace period or a clock problem. Red is everything else, including **No license on record**.
 
 ## What happens when a subscription lapses
 <Icon name="star" />

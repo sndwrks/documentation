@@ -5,7 +5,7 @@ sidebar:
   order: 19
 ---
 
-import { Icon, Aside } from '@astrojs/starlight/components';
+import { Icon, Aside, Steps } from '@astrojs/starlight/components';
 
 The settings page is well, ya know, settings. There's various options and actions to manage the server.
 
@@ -41,6 +41,8 @@ Always shut down sensors and the server before pulling power. Yanking the cord c
 
 Enter the name of your show and it's location.
 
+If the files feature is enabled on your server, you can also upload a **show logo** here: a PNG, SVG, JPEG or WebP up to 5 MB. The logo and the show name are what the [lock screen](/products/sndwrks-local/software/users-and-permissions#locking-your-screens) displays.
+
 ### E-Stop Settings
 <Icon name="star" />
 
@@ -74,9 +76,44 @@ Sometimes you may not want a device to connect to the server at all. The IP Bloc
 
 Add single IPv4 addresses or whole ranges in [CIDR](https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing) notation like `10.40.20.0/24`. Entries are validated as you type.
 
+Show control from VPN addresses is blocked by default, so someone on the VPN can't fire cues. Tick **Allow show control from VPN** if you do want that.
+
 <Aside type="note">
-The blocklist only affects show control traffic. Your browser talks to the server over a different path, so blocking a subnet won't lock you out of the UI — you can still administer the server from an address you've blocked.
+The blocklist only affects show control traffic. Your browser talks to the server over a different path, so blocking a subnet won't lock you out of the UI.
 </Aside>
+
+### Network Scan
+<Icon name="star" />
+
+![The Network Scan section of the global settings, with excluded interfaces and IP ranges](../../../../../assets/screenshots/settings_network-scan.png)
+
+The server quietly maps your show network periodically to build the topology map. **Scan the network for devices** turns that on or off. Untick it and the server stops all probing and listening until you tick it again. It saves as soon as you click.
+
+You can also keep the scan away from parts of the network:
+
+- **Excluded Interfaces** — tick a server port to keep the scan off it. That port, and everything reached only through it, also disappears from the topology map.
+- **Excluded IP Ranges** — single addresses or [CIDR](https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing) ranges like `10.0.0.0/24` that the scan never probes. A device in an excluded range can still show up if it announces itself.
+
+Click **Save** to apply the exclusions, or **Discard** to throw away your changes.
+
+If there's a **Set on the server** block underneath, those exclusions were set up on the server itself. They're read only here and always apply.
+
+A warning under the buttons means one of two things. Either your exclusions are saved but haven't reached the scanner yet, and will be applied as soon as it's available. Or the scanner refused some of them, and the [Events](/products/sndwrks-local/software/utility#events) log says which.
+
+Changing anything here needs `settings -> global -> networkTopology -> edit`.
+
+### mDNS Discovery
+<Icon name="star" />
+
+![The mDNS Discovery section of the global settings, listing interfaces that can be excluded](../../../../../assets/screenshots/settings_mdns-exclusions.png)
+
+Some devices announce themselves over mDNS, and the server lists what it hears under **Discovered devices**. If a port faces a network you don't want in that list, exclude it here.
+
+Under **Excluded Interfaces**, tick the server ports to hide. Services announced on an excluded interface are hidden from **Discovered devices**. The server still answers and advertises on every interface, so this tidies the list. It doesn't silence the port.
+
+Click **Save** to apply, or **Discard** to throw away your changes. Interfaces you've excluded that the server can no longer see are marked **not detected**, and you can remove them from the list.
+
+Changing anything here needs `settings -> global -> mdns -> edit`.
 
 ## Server
 <Icon name="star" />
@@ -116,6 +153,61 @@ Add teammates, set their permissions, and choose what new accounts start with.
 
 ![The users settings panel](../../../../../assets/screenshots/settings_users.png)
 
+Service users (identities for [control surfaces](/products/sndwrks-local/software/control-surfaces) and integrations) are listed separately under **Service users**. Service users allow for specific permissions for certain devices. We will expand this to more devices in the future.
+
+## Integrity
+<Icon name="star" />
+
+Integrity checking watches your core configuration for changes that didn't come through the app. Devices, router destinations, settings, secrets, users, and haze watch triggers and commands are each stamped when they're saved. The server checks those stamps on a schedule. If a row has been tampered with, (someone poking at the database, a bad restore, disk trouble), you get a **finding**. 
+
+Integrity is one of our first steps towards CRA compliance.
+
+![The Integrity settings panel with its status, operational settings and findings](../../../../../assets/screenshots/settings_integrity.png)
+
+It's always on. The **Integrity** light in the [status bar](/products/sndwrks-local/software/overview#the-status-bar) shows the result at a glance.
+
+### Status
+<Icon name="star" />
+
+- **Findings mode** — shadow or active (see below).
+- **Open findings** — how many findings haven't been reviewed yet.
+- **Last sweep** — when the server last checked everything.
+- **Baseline established** — when the server first stamped your configuration.
+
+### Operational Settings
+<Icon name="star" />
+
+- **Findings Mode** — **Shadow (log only)** records findings quietly. **Active (alert + panel)** also puts them in the [Events](/products/sndwrks-local/software/utility#events) log and pops an alert.
+- **Severity Floor** — **Info**, **Warn**, or **Error**. In active mode, findings below this level don't pop an alert.
+- **Sweep Interval (minutes)** — how often the full check runs, from 5 to 1440 (once a day). Default is 60.
+- **Alert during a show** — off by default. While a show is running, scheduled checks wait until it ends, and anything found is toned down to info so a toast doesn't pop up mid-show. Tick this to check and alert as normal during a show.
+
+A show is "running" between the [Show Start and Show End](/reference/osc-api-v1#events) OSC events.
+
+Click **Save** or **Discard** when you're done.
+
+### Actions
+<Icon name="star" />
+
+**Verify Now** runs a full check right away instead of waiting for the next one. It runs even during a show.
+
+### Findings
+<Icon name="star" />
+
+Each finding lists when it was created, its severity, its verdict, which table and row it's about, and its status.
+
+If you've looked into a finding and it's fine (you know who changed it and why), click **Accept**. You'll need to enter a **Reason** in the **Accept Finding** dialog. It's kept for the audit trail. Accepted findings stay in the list but no longer count as open.
+
+### Permissions
+<Icon name="star" />
+
+- `settings -> integrity -> view` — see the panel.
+- `settings -> integrity -> edit` — change the sweep interval and **Alert during a show**.
+- `settings -> integrity -> verify` — **Verify Now**.
+- `settings -> integrity -> acceptChanges` — accept findings, and change **Findings Mode** and **Severity Floor**. These decide whether tampering gets surfaced at all, so they're held to a higher bar.
+
+The **Save** button itself needs `edit`, so whoever changes the findings mode or severity floor needs both.
+
 ## Chat
 <Icon name="star" />
 
@@ -154,7 +246,9 @@ We reserve a few ports for sndwrks internal use, and we won't let you set one th
 ### Network Server Control
 <Icon name="star" />
 
-This allows you to just restart the network server. It may be helpful to have your devices reconnect, or just, ya know, turn it off and on again.
+**Restart Network Server** restarts the server's TCP and UDP listeners with the current settings, and asks you to confirm first. Every connected TCP and UDP device is disconnected and has to reconnect.
+
+Reach for it when devices have gone quiet, or to make them all reconnect. Ya know, turn it off and on again. It needs `settings -> router -> networkServer -> restart`.
 
 ## sACN
 <Icon name="star" />
@@ -166,12 +260,16 @@ These are the various settings related to sACN.
 ### sACN Worker
 <Icon name="star" />
 
-The server has a separate module to handle sACN. You can turn this off if you don't need sACN on your show.
+The server handles sACN in a separate worker. The **Enable sACN on server start** checkbox decides whether that worker starts when the server does. It saves as soon as you click.
+
+Untick it if your show doesn't use sACN. It needs `settings -> router -> networkServer -> edit`.
 
 ### sACN Worker Control
 <Icon name="star" />
 
-Similar to the router network server, you can reset the sACN worker. This may be helpful for various reasons just know that if you hit that button, it's going to interrupt the sACN functionality of the server. 
+**Restart sACN Worker** restarts the worker thread, and asks you to confirm first. All sACN routing is briefly interrupted while it starts back up.
+
+Use it as troubleshooting step. It needs `settings -> router -> networkServer -> restart`.
 
 ## PSN
 <Icon name="star" />
@@ -192,7 +290,9 @@ Where the server goes looking for PSN:
 ### PSN Control
 <Icon name="star" />
 
-Same deal as the sACN and syslog workers: you can stop and restart the PSN listener without touching the rest of the server.
+**Restart PSN** restarts the PSN listener with the settings you've saved, and asks you to confirm first. It also starts the listener if it isn't running. Incoming tracking data is briefly interrupted while the listener rejoins the multicast group.
+
+Changes to the listener only apply after a restart, so this is the button to press after you edit the address, port or interface. It needs `settings -> router -> networkServer -> restart`.
 
 ## Syslog
 <Icon name="star" />
@@ -215,12 +315,16 @@ If you have managed switches on your show, there's a good chance they can send s
 ### Syslog Server
 <Icon name="star" />
 
-Like sACN, you can turn off syslog from running if you don't need it. 
+The **Enable syslog on server start** checkbox decides whether the syslog server starts when the server does. It saves as soon as you click. Untick it if you don't collect syslog from your switches.
+
+It needs `settings -> syslog -> server -> enable`.
 
 ### Syslog Server Control
 <Icon name="star" />
 
-This allows you to restart the syslog server. The 'ol turn it off and on again. 
+**Restart Syslog Server** restarts the listener, and asks you to confirm first. Syslog collection is briefly interrupted, so messages sent in that moment can be missed.
+
+Use it when switches are sending but nothing is arriving. It needs `settings -> syslog -> server -> restart`.
 
 ## Backup & Restore
 <Icon name="star" />
@@ -279,6 +383,44 @@ If you accidentally load the wrong file and don't have a backup yourself, you wi
 
 </Aside>
 
+### Factory Reset
+<Icon name="star" />
+
+![The Factory Reset section of the backup and restore settings, with its warning](../../../../../assets/screenshots/settings_factory-reset.png)
+
+Factory Reset returns the server to how it left the bench, ready for a new show. It can't be undone from the app.
+
+**What it erases**
+
+- Every device, macro, route, event and message
+- Every setting
+- Uploaded files
+- Stored secrets, such as device passwords
+- Every user account except yours and the sndwrks support accounts
+
+**What it keeps**
+
+- Your own account, with its sessions, permissions and preferences, so you stay signed in
+- The sndwrks support accounts
+- Network configuration. The [Server](#network-settings) settings are not changed.
+
+Adopted sensors are forgotten along with the devices, so they have to be adopted again. The server takes a database backup first. If that backup fails, the reset doesn't start. The server restarts when the reset is done.
+
+<Steps>
+1. Open **Backup & Restore** and press **Factory Reset**.
+2. Read the **Confirm Factory Reset** dialog. It repeats what's erased.
+3. Type `factory reset` into the box. The **Factory Reset** button stays dim until the text matches exactly.
+4. Press **Factory Reset**. You get a message that the reset has started, and the server restarts when it finishes.
+</Steps>
+
+<Aside type="caution">
+Make a [backup](#create-a-backup) first. The `.sdwx` file gets your show back. It won't bring back user accounts, chat or events.
+</Aside>
+
+If the server can't confirm the reset started, wait for it to reconnect and check before trying again. The reset may already be running.
+
+Factory Reset needs `settings -> backupRestore -> factoryReset`. It's off in the default permissions, so grant it deliberately.
+
 ## ATEM
 <Icon name="star" />
 
@@ -291,4 +433,4 @@ A PNG or SVG that floats over the SuperSource editor canvas so you can lay out b
 
 It's a design aid and nothing else. It never reaches the switcher.
 
-Upload, replace, and remove are gated on `settings.atem.superSourceMask.edit`. See [ATEM SuperSource](/products/sndwrks-local/software/atem-supersource#design-against-your-scenery).
+Upload, replace, and remove are gated on `settings -> atem -> superSourceMask -> edit`. See [ATEM SuperSource](/products/sndwrks-local/software/atem-supersource#design-against-your-scenery).

@@ -131,7 +131,7 @@ The mode decides what happens when more than one input is sending to the same en
 | **Backup** | Slot 1 is primary. If it stops sending, the engine falls to slot 2, then 3, then 4. The winning slot supplies the frame untouched, and the moment slot 1 comes back it takes over again. |
 
 <Aside type="note" icon="information">
-Three behaviours that aren't visible on screen:
+Three behaviors that aren't visible on screen:
 
 - An input is considered lost after **2.5 seconds** of silence. That's what triggers a backup failover.
 - A source that sends a stream-terminated packet drops out immediately, without waiting out those 2.5 seconds.

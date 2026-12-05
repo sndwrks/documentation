@@ -5,7 +5,7 @@ sidebar:
   order: 9
 ---
 
-import { Card, Steps, Icon, Aside } from '@astrojs/starlight/components';
+import { Steps, Icon, Aside } from '@astrojs/starlight/components';
 
 Macros are node-based composable actions. Ok, what does that mean for you?
 
@@ -114,12 +114,61 @@ The server has flicker protection, so if there's rapid crossing of the value bac
 
 </Aside>
 
+### PSN
+<Icon name="star" />
+
+The PSN trigger fires a macro when a [PSN](/products/sndwrks-local/software/router#psn-routing) tracker crosses a line in stage space. It only shows up in the **Trigger Type** list if PSN is enabled on your server.
+
+![The PSN trigger editor with tracker, axis, threshold and direction set](../../../../../assets/screenshots/macros_trigger-editor-psn.png)
+
+- **Discovered Trackers** — pick a tracker the server can already see. This only appears once trackers are coming in.
+- **Tracker ID** — or type the tracker's ID yourself. Whole numbers, 0 or greater.
+- **Axis** — **X**, **Y**, or **Z**.
+- **Threshold (m)** — the line, in meters.
+- **Direction** — **Above** fires when the position goes from below the threshold to at or past it. **Below** is the reverse.
+
+It behaves like the sACN trigger: it fires on the crossing, not while the tracker sits past the line. If a tracker is already past the line when the server first sees it, it fires once. It has the same flicker protection too, so an actor standing right on the line won't hammer your macro.
+
 ### Server Event
 <Icon name="star" />
 
 This trigger allows macros to be fired upon an internal server event.
 
-For example, you could have a macro that sends an email when the server turns on. 
+For example, you could have a macro that sends an email when the server turns on.
+
+Pick one event in the **Server Event** list:
+
+| Event | Fires when |
+|---|---|
+| **E-Stop Engage** | The [E-Stop](/products/sndwrks-local/software/e-stop) is engaged. |
+| **E-Stop Disengage** | The E-Stop is released. |
+| **Show Start** | A show start message arrives. |
+| **Show End** | A show end message arrives. |
+| **Show Break** | A show break message arrives. |
+| **Server Startup** | The server starts. |
+| **Server Shutdown** | The server shuts down. |
+
+Show start, end and break arrive over OSC. The addresses are in the [OSC API reference](/reference/osc-api-v1/).
+
+![The Server Event trigger editor with Show Start selected](../../../../../assets/screenshots/macros_trigger-editor-server-event.png)
+
+### Monitor
+<Icon name="star" />
+
+The Monitor trigger fires a macro when a monitored device changes state: it stops responding `Down`, or it comes back `Up`.
+
+Set two fields:
+
+- **Device** — the device to watch. Only devices with monitoring switched on are listed. If the list is empty, turn monitoring on for the device first. See [Devices](/products/sndwrks-local/software/devices/).
+- **Transition** — **Up (device recovers)** or **Down (device stops responding)**.
+
+It fires once when the device status changes state.
+
+For example, the `PA Offline Alert` macro below watches the main PA amp. When the amp goes down, the trigger fires and the macro emails the production team.
+
+![The Monitor trigger editor with a device and a transition](../../../../../assets/screenshots/macros_trigger-editor-monitor.png)
+
+![A macro that sends an email when a monitored device goes down](../../../../../assets/screenshots/macros_canvas-monitor-alert.png)
 
 ### Wall Clock
 <Icon name="star" />
@@ -137,14 +186,14 @@ Commands execute actions in a macro.
 
 Commands can run in parallel or sequentially. If you have a bunch of commands all connected to the trigger, they execute in parallel, but if you chain commands they execute sequentially. Sequential commands will not fire if the command previous to it fails.
 
-The test button will fire a single command for easy validation of the parameters.
+The **Test** button in the command editor fires that single command once, so you can check its parameters. It's dim until the command is saved.
 
 Commands can be enabled or disabled via the [OSC API](/reference/osc-api-v1/#enable-a-macro-command). Disabled commands are globally disabled for all macros.
 
 ### Device
 <Icon name="star" />
 
-Device commands are specific device integrations: blackmagic videohub, l'acoustics la4x, etc. They allow for querying of values from the client device. This is helpful when you want to say see what devices have inputs and outputs labeled as, or see what controls a device has exposed in the case of the OCA integration.
+Device commands are specific device integrations: Blackmagic Videohub, L-Acoustics LA4X, etc. They allow for querying of values from the client device. This is helpful when you want to say see what devices have inputs and outputs labeled as, or see what controls a device has exposed in the case of the OCA integration.
 
 Devices will show up in the command dropdown that have been specified in the [Devices](/products/sndwrks-local/software/devices) page. The options will dynamically change based on the device type selected.
 
@@ -152,16 +201,82 @@ Each integration gets its own tailored editor:
 
 - **AES70/OCA** — browse the device's object tree, pick a control, and set a value. Values are bounds-checked against the min/max the device reports.
 - **Blackmagic ATEM** — a visual SuperSource editor. Drag four boxes around a canvas and the command fires that layout at the switcher. See [ATEM SuperSource](/products/sndwrks-local/software/atem-supersource).
-- **Adderlink xDIP**, **d&b audiotechnik**, **L'Acoustics LA4X**, **Blackmagic Videohub** — purpose-built forms for each device's controls. We deliberately limit the functions that are exposed. If you don't see something you need, let us know!
+- **Adderlink XDIP**, **d&b audiotechnik**, **L-Acoustics LA4X**, **Blackmagic Videohub** — purpose-built forms for each device's controls. If there's a control or a device you need, let us know!
+- **Linea Research (Tipi)** — M and C series amplifiers. See [Linea Research](#linea-research-tipi) below.
+- **Show Technologies Combo 8** — the ShowIO Digital Combo 8. See [Show Technologies Combo 8](#show-technologies-combo-8) below.
+- **Clear-Com Arcadia** — Arcadia Central Stations. See [Clear-Com Arcadia](#clear-com-arcadia) below.
 
 ![A d&b device command muting an OCA channel](../../../../../assets/screenshots/macros_command-device-oca.png)
+
+#### Linea Research (Tipi)
+
+Controls Linea Research M and C series amplifiers. The server connects out to the amp via TCP.
+
+| Command | What it does |
+|---|---|
+| **Mute Input** | Mute or unmute an input, **Input A** to **Input H**. |
+| **Set Input Gain** | Set an input's gain, -40 to 20 dB. |
+| **Set Input Polarity** | Set an input to **Normal** or **Reversed**. |
+| **Mute Output** | Mute or unmute an output, **Output 1** to **Output 8**. |
+| **Recall Snapshot** | Recall **Snapshot 1** to **Snapshot 20**. |
+| **Set Sleep** | **Sleep** or **Wake** the amp. |
+| **Set Standby** | **Enter Standby** or **Exit Standby**. |
+| **Get Input Parameter** | Read an input's **Mute**, **Gain**, **Polarity**, or **Meter**. |
+| **Get Output Parameter** | Read an output's **Mute**, **Meter**, or **Impedance**. |
+| **Get Device Parameter** | Read the amp's **Sleep**, **Standby**, **Worst Alarm**, **Type**, or **Version**. |
+
+Not every model has eight inputs, eight outputs, or twenty snapshots. The amp will reject a command it can't execute.
+
+![A Linea Research Tipi device command setting an input gain](../../../../../assets/screenshots/macros_command-device-tipi.png)
+
+#### Show Technologies Combo 8
+
+Controls the [Show Technologies ShowIO Digital Combo 8](https://www.show-technologies.com/store/p/s08dc), a box with 4 inputs and 4 outputs. It talks OSC over UDP port 8888.
+
+| Command | What it does |
+|---|---|
+| **Set Output** | Turn **Output 1** to **Output 4** **On** or **Off**. |
+| **Get Output** | Read whether an output is on or off. |
+| **Get Input** | Read whether **Input 1** to **Input 4** is on or off. |
+| **Get All Inputs** | Read all four inputs at once. Each comes back as 0 or 1. |
+
+![A Show Technologies Combo 8 device command switching Output 1 on](../../../../../assets/screenshots/macros_command-device-combo8.png)
+
+#### Clear-Com Arcadia
+
+<Aside type="tip" title="In preview">
+Clear-Com Arcadia support is in preview. If this is something you want on your show, [get in touch on Discord](https://discord.gg/Fe3mPqwxyn) or through our [contact page](https://www.sndwrks.com/contact) and we'll talk through it with you.
+</Aside>
+
+This command controls a Clear-Com Arcadia Main Station.
+
+![A Clear-Com Arcadia device command calling a role](../../../../../assets/screenshots/macros_command-device-arcadia.png)
+
+The editor lists roles, ports, beltpacks and channels by name, pulled from the station. If the Arcadia hasn't connected yet, then options appear once it connects.
+
+| Command | What it does |
+|---|---|
+| **Port On/Off Channel** | Put one or more **Ports** on (**On channel (join)**) or off (**Off channel (leave)**) a **Channel**. |
+| **Set Port Talk/Listen** | Set one or more **Ports** to **Listen**, **Talk** or **Talk-Listen**. |
+| **Set Key Talk/Listen** | Set the **Talk / listen mode** of one key on one or more roles. |
+| **Get Key State** | Read the live talk or listen state of a key on an online beltpack. Pick **By role** or **By beltpack**, then a **Key**, or leave it on **All keys**. |
+| **Call Role** | Send a call, or clear one, on one or more **Roles**. Set **Call active** and the **Call text**. With no role ticked, it goes to every beltpack. |
+| **Remote Mic Kill** | Mute the microphones of the beltpacks on one or more **Roles**. With no role ticked, it hits all of them. |
+| **Assign Role to Beltpack** | Give a **Beltpack** a **Role**, or choose **Unassign (no role)** to take its role away. |
+| **Set Label** | Rename a **Port**, **Beltpack**, **Role** or **Channel**. Pick what to **Rename**, the **Item**, and type the **New label**. A blank label isn't allowed. |
+| **Start Nulling (2-wire)** | Start line nulling on one or more **Ports**. Only 2-wire ports null; the rest are skipped. Nulling can be loud, don't do this when folks have their headsets on. |
+| **Trigger GPI** | Turn a **GPI** **On** or **Off**, or **Toggle** it. |
+| **Set Port Setting** | Change one **Setting** on one or more ports. **Mode** is **Set**, **Increase** or **Decrease**. |
+| **Set Role Setting** | The same, for the device layout of one or more roles. Pick the **Device type** first. |
+| **Assign Key** | Point one key on one or more roles at a channel, port, role or the **Call key** with **Assign to**, or leave it on **Clear key**. |
+| **Set GPI Routing** | Add, change or remove a routing event on a GPI. Pick the **Operation** (**Add**, **Update**, **Delete**), the **GPI**, then the **Source**, **Destination** and **Action** (**Crosspoint** or **Call**). |
 
 ### Raw TCP
 <Icon name="star" />
 
 Raw TCP commands send tcp messages using a specified encoding and framing. Select a device you'd like to send the TCP message to and enter the desired parameters.
 
-This command type is very helpful for devices that we haven't yet added integrations for, or for doing more extensive control with devices that don't expose OSC or HTTP APIs.
+This command type is very helpful for devices that don't have integrations, or for doing more extensive control with devices that don't expose OSC or HTTP APIs.
 
 ![The raw TCP command editor](../../../../../assets/screenshots/macros_command-raw-tcp.png)
 
@@ -170,10 +285,24 @@ This command type is very helpful for devices that we haven't yet added integrat
 
 Raw UDP commands send udp messages using a specified encoding.
 
+| Field | What it does |
+|---|---|
+| **Device** | Where the message goes. Its address and port come from the [device](/products/sndwrks-local/software/devices/). |
+| **Encoding** | **String**, **JSON** or **Binary**. |
+| **Payload** | The data to send. |
+
+
 ### OSC
 <Icon name="star" />
 
 OSC commands send an OSC message using a specified transport (UDP or TCP).
+
+| Field | What it does |
+|---|---|
+| **Device** | Where the message goes. Its address and port come from the [device](/products/sndwrks-local/software/devices/). |
+| **Transport** | **UDP** or **TCP**. |
+| **Address** | The OSC address, e.g. `/cue/1/go`. |
+| **Args** | The arguments, separated by spaces, typed by how you write them: `1 "hello world" 3.14 true`. Quote anything with a space in it. |
 
 ### HTTP
 <Icon name="star" />
@@ -202,11 +331,9 @@ Invalid commands can't be saved.
 - **Rate limiting**: Each command is independently rate-limited to 5 sends per minute and 30 
 sends per hour. When a limit is hit, the send is dropped (not queued), and you'll see a
 notification in the UI and an entry in the Events panel.
-- **Locked sender identity**: All emails are sent from info@sndwrks.xyz with the sndwrks
+- **Locked sender identity**: All emails are sent from info@sndwrks.com with the sndwrks
 notification branding. You control the recipients, subject and body — but not the
 "From" address. This keeps deliverability high and prevents impersonation.
-
-Rate limits are per command, not per recipient or destination.
 
 ![The email command editor](../../../../../assets/screenshots/macros_command-email.png)
 
@@ -219,14 +346,29 @@ System commands fire system actions with one currently enabled.
 
 Engages the [E-Stop](/products/sndwrks-local/software/e-stop).
 
+## Streaming data
+<Icon name="star" />
+
+A trigger fires a macro once. An input feeds it continuously: every new value runs the part of the graph downstream of that input.
+
+A streaming macro usually looks like input, then a transformer such as [Map](#map) or [Track](#track), then an [output](#outputs). [Edge Detect](#edge-detect) allows for conversion of a stream to a trigger when the stream value crosses a certain threshold.
+
+Continuous runs log at most one event every 5 seconds.
+
+`Followspot Tracking` is a practical example: a PSN tracker input goes through a Map and out as sACN, so the output follows the tracker.
+
+`Fader to Media Server` does two jobs with one input: an OSC fader is scaled by a Map and sent on as OSC, and the same fader goes through an Edge Detect that fires a command when it rises above 0.9.
+
+![A macro that streams a PSN tracker through a Map into an sACN output](../../../../../assets/screenshots/macros_canvas-streaming.png)
+
+![A macro that follows an OSC fader through Map and Edge Detect](../../../../../assets/screenshots/macros_canvas-fader-follow.png)
+
 ## Inputs
 <Icon name="star" />
 
 Inputs put live device data on the canvas.
 
-Where a trigger is an event, an input is a value that streams through the macro. The server holds each input's most recent value, so a command downstream can pull it whenever it runs, rather than only seeing what arrived with the trigger.
-
-New data on an input also pushes through the nodes below it, and [Edge Detect](#edge-detect) watches an input to fire when its value crosses a line.
+Where a trigger is an event, an input is a value that streams through the macro.
 
 Each input gets a name, an **Input Type**, and optionally a **Device** to bind it to. The types are **OSC**, **Raw TCP**, **Raw UDP**, **sACN**, and **PSN**.
 
@@ -237,20 +379,58 @@ An OSC input is the involved one. It holds a list of addresses, and each address
 - **Address** — the OSC address to read, e.g. `/input/*/mute`.
 - **Args** — any number of named, typed arguments pulled out of the message.
 
+![The OSC input editor with one address and a float argument](../../../../../assets/screenshots/macros_input-osc.png)
+
+A PSN input is simpler. Pick a tracker and it emits `x`, `y` and `z` position values, in meters, on every update from that tracker.
+
+![The PSN input editor with a tracker selected](../../../../../assets/screenshots/macros_input-psn.png)
+
 ## Outputs
 <Icon name="star" />
 
 An output outputs whatever it receives. It's the other half of an input.
 
-The types are **OSC**, **Raw TCP**, **Raw UDP**, and **PSN**.
+The types are **OSC**, **Raw TCP**, **Raw UDP**, **PSN**, and **sACN**.
 
-An output carries its own configured data as the base, and the upstream payload overrides any field it also sets. That means you can put the parts that never change on the output itself and let the macro supply only what varies.
+An output carries its own configured data as the base, and the upstream payload overrides any field it also sets. This allows setting of data that doesn't change on the output itself and let the macro supply only what varies.
 
-Outputs bound to a device integration go out the same path a [Device](#device) command does.
+### sACN output
+<Icon name="star" />
 
-<Aside type="note">
-Inputs and outputs are permission-gated and feature-gated. If the **inputs** and **outputs** sections aren't in your nodes sidebar, the feature isn't enabled on your server — that's separate from the create, edit and delete [permissions](/products/sndwrks-local/software/users-and-permissions) on each.
-</Aside>
+An sACN output well outputs sACN.
+
+The [sACN router](/products/sndwrks-local/software/router/) has to be on for it to send. Starting an sACN output needs the `router -> sACN -> macroOutput -> run` [permission](/products/sndwrks-local/software/users-and-permissions/). Without it you can still create and edit one, but it's created disabled and **Enabled** is locked.
+
+The output settings:
+
+| Field | What it does |
+|---|---|
+| **Interface** | The network interface the sACN leaves from. |
+| **Universe** | The universe to send on. |
+| **Priority** | The sACN priority for the universe. |
+| **Priority Mode** | **Per-address** (the default) or **Framing**. |
+| **Refresh (ms)** | How often the output resends the universe. |
+| **PAP Refresh (ms)** | How often it resends per-address priority. Only shown in **Per-address** mode. |
+| **Idle Release (ms)** | Stop sending after this long with no new data. Leave it blank to hold the stream until the output is disabled or deleted. |
+
+Per-address priority is only honored by receivers that merge on it. Other merge modes ignore those frames entirely. **Framing** sends no per-address priority, so it claims the whole universe frame at the output's priority. A receiver that merges latest-takes-priority will let that output take over the entire frame.
+
+Each channel is one value the macro can set. The data coming into the output is matched to a channel by its name.
+
+| Column | What it does |
+|---|---|
+| **Name (key)** | What upstream nodes call this value. Letters, numbers and underscores only. |
+| **Address** | The DMX address of the channel. |
+| **Width** | **8-bit** or **16-bit**. A 16-bit channel uses two addresses. |
+| **Home** | The value, in your units, the channel holds before any data arrives. |
+| **User Min**, **User Max** | The range of the values you send in. |
+| **DMX Min**, **DMX Max** | The DMX range those values scale onto. |
+| **Address Priority** | Optional. A priority for just this channel. Blank inherits the output's priority. |
+
+A pan channel might take -270 to 270 degrees and scale it onto the full 16-bit range. The editor checks for duplicate names and overlapping addresses before you can save.
+
+![The sACN output editor with interface, universe and channels](../../../../../assets/screenshots/macros_output-sacn.png)
+
 
 ## Transformers
 <Icon name="star" />
@@ -266,10 +446,16 @@ Transformers get dropped on the canvas between the trigger node and command node
 
 The Delay transformer takes in a delay value in milliseconds. It delays the execution of that section of the canvas for that value.
 
+Type the time into the **Delay** field on the node. It has to be a whole number, 0 or more. The default is 500 ms.
+
 ### Rate Limit
 <Icon name="star" />
 
 The Rate Limit transformer limits the execution of subsequent nodes per second.
+
+Type the number into the **Max … per second** field on the node. It has to be a whole number, 1 or more. Under the hood that's a maximum number of runs in a one second window, and anything past it is dropped.
+
+Use it to protect a device from a chatty source. A fader that sends hundreds of values a second can feed a device that wants ten.
 
 ### Map
 <Icon name="star" />
@@ -277,6 +463,8 @@ The Rate Limit transformer limits the execution of subsequent nodes per second.
 The Map transformer reshapes the data flowing through the macro. It gives you a drag-and-drop canvas where you wire the fields coming in from upstream to the fields the downstream nodes expect, and you can shape values along the way with a curve.
 
 This is handy when a trigger gives you one set of values but a command wants them in a different shape or range.
+
+Click a connection to choose where its value comes from. **Value** passes the source straight through, **Constant** sends a fixed value, and **Scale** maps a range onto another range (**In min**, **In max**, **Out min**, **Out max**). A scale follows a curve: **Linear**, **Log**, **Inverse Log** or **Custom**. A custom curve has five editable out values and a **Smooth** slider that rounds the line between them.
 
 ![The Map transformer editor](../../../../../assets/screenshots/macros_transformer-map.png)
 
@@ -288,3 +476,38 @@ The Edge Detect transformer watches an upstream field and fires when it *crosses
 Like the Map transformer, it opens a full-panel editor to pick the field and set the threshold.
 
 ![The Edge Detect transformer editor](../../../../../assets/screenshots/macros_transformer-edge-detect.png)
+
+### Track
+<Icon name="star" />
+
+The Track transformer turns one number, like a winch position, into a point along a path in 3D. It gives you x, y and z coordinates for the point.
+
+![The Track transformer editor with waypoints and targets](../../../../../assets/screenshots/macros_transformer-track.png)
+
+Say you have a winch that runs along a straight track, and the winch reports how far it has traveled. Draw the rail as a track of waypoints. The transformer reads the winch value, finds that distance along the track, and sends out the x, y and z of that spot.
+
+Waypoints are in meters. The editor opens in a panel next to the canvas, with a 3D plot of the track beside the settings. It opens from the node's edit button. Connect an input upstream of the node first, or there's nothing to pick as a source.
+
+Input settings:
+
+| Field | What it does |
+|---|---|
+| **Source field** | Which value from upstream to follow. |
+| **Input mode** | **Direct** uses the value as a distance along the track. **Normalized** maps a range onto the whole track. |
+| **Scale**, **Offset** | **Direct** only. Distance = value × scale + offset, in the same units as the waypoints. |
+| **In min**, **In max** | **Normalized** only. The values that land at the start and the end of the track. |
+| **Out of range** | **Clamp** holds the end of the track when the input runs past it. **Extrapolate** carries on past the end along its last segment. |
+| **Up axis** | **Y** or **Z**: which axis your numbers treat as up. |
+| **Target X**, **Target Y**, **Target Z** | The downstream fields that receive each coordinate. Each axis needs its own. |
+
+<Steps>
+1. Drop a Track node on the canvas, downstream of an input, and click its edit button.
+2. Pick the **Source field** and the **Input mode**. Set **Scale** and **Offset**, or **In min** and **In max**.
+3. In the waypoint table, set **X**, **Y** and **Z** for the first waypoint. The **s** column shows the distance along the track, in meters. Row 0 is always 0.
+4. Click **Add waypoint** for each further point on the path, or use the add-after button on a row. You can also move, reorder and remove waypoints from the row actions. A track needs between 2 and 32.
+5. Keep consecutive waypoints apart. A new waypoint starts on top of its neighbor, and the editor complains until you move it.
+6. Pick the **Target X**, **Target Y** and **Target Z** fields.
+7. Check the path in the 3D plot, then click **Save** at the bottom of the panel. **Discard** drops your edits.
+</Steps>
+
+**Calibration** is for when you'd rather measure than calculate. Type a **Measured X**, **Measured Y** and **Measured Z** for where the thing really is, then click **Capture** to pair that position with the input value, either live from upstream or one you type in by hand. Capture a handful (the editor suggests 4 or more, up to 64), then click **Solve**. Solving works on tracks with two waypoints. It treats the input as a distance in meters from the first waypoint and sets scale to 1 and offset to 0. **Clear samples** starts over.

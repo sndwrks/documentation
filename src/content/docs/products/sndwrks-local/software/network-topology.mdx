@@ -1,0 +1,210 @@
+---
+title: Network Topology
+description: A live map of what's on your show network, and where it's plugged in.
+sidebar:
+  order: 4.5
+---
+
+import { Icon, Aside, Steps } from '@astrojs/starlight/components';
+
+"Is that amp 500ft from here still on the network?" The **network topology** tab on the [Overview](/products/sndwrks-local/software/overview) answers it from your chair.
+
+It's a live map of the server's network ports, the switches they're plugged into, the subnets and VLANs they carry, and every device the server has seen. Click anything on the map for the details.
+
+The tab only shows up if you have the [permission](#permissions) to see it.
+
+## Where the map comes from
+<Icon name="star" />
+
+The server watches the network quietly, all the time.
+
+- **LLDP.** Managed switches announce themselves. That's how the server knows which switch, and which switch port, each of its own ports is patched into.
+- **ARP.** Devices talking on the network give away their IP and MAC addresses. The server listens for that, and every so often sends a slow, gentle check to confirm who's still there.
+- **SNMP switch crawl.** If your server is set up for it, the server also asks your managed switches who they're connected to, which fills in switch-to-switch links. This feature is in preview contact us to set it up.
+
+It runs at show-safe packet rates, and it gets out of the way: if you start a scan from [Utility](/products/sndwrks-local/software/utility#network) or change the server's network settings, the monitor pauses until you're done.
+
+You can turn it off, or tell it to stay away from certain ports and IP ranges, in [Settings → Global → Network Scan](/products/sndwrks-local/software/settings#network-scan).
+
+### How is this different from the scan in Utility?
+<Icon name="star" />
+
+The [Utility network scan](/products/sndwrks-local/software/utility#network) is on demand. You pick the subnets and the speed, it sweeps them, and you get a table of what answered. It's great for finding devices and adding them to the server.
+
+Network topology is always on, mostly passive, and is about *where things are connected* and *whether they're still there*. Use topology to keep an eye on the show. Use the scan when you need to go looking.
+
+## The tree
+<Icon name="star" />
+
+The map is drawn as a tree.
+
+> "They call it an aspen because of the way that it is."
+
+![The network topology tree view with one branch expanded](../../../../../assets/screenshots/overview_network-topology-tree.png)
+
+- Click the **+** / **−** button on a card to expand or collapse that branch. The number next to it is how many nodes are underneath.
+- If a device lives in two places (say, on two VLANs), it appears under each. A small chip with a count marks it. Hover the chip for the names under **also under**.
+- Redundant links between switches are drawn as extra cross links.
+- Click a card to open its [drawer](#the-node-drawer).
+
+Devices a switch learned from its MAC table sit under the switch port they were seen on, in port order. The card shows the port. A **shared** chip means more than one device was learned on that port, so something unmanaged sits behind it. An **uplink** chip means the device was seen only on the switch's uplink, so it's somewhere behind it.
+
+## Physical vs. virtual
+<Icon name="star" />
+
+The **physical** / **virtual** buttons in the header pick which network you're looking at.
+
+![The network topology tree in the virtual layout, grouped by segment](../../../../../assets/screenshots/overview_network-topology-virtual.png)
+
+- **Physical** is the cabling. Server ports, the switches they plug into, switch-to-switch links, and the devices on them. VLANs are folded into the port they ride on. If the server can't see a managed switch on a port, devices hang straight off that port.
+- **Virtual** is the addressing. Server ports, the VLAN interfaces on them, the subnets they carry (shown as **segments**), and the devices in each subnet. Devices a switch learned only from its MAC table don't appear here. Look for them in physical.
+
+Your choice is kept in the page URL, so a bookmark or a shared link opens the same view.
+
+## The header
+<Icon name="star" />
+
+### Status strip
+<Icon name="star" />
+
+A row of facts along the top-left. Several only appear when there's something to say.
+
+![The network topology status strip and header controls](../../../../../assets/screenshots/overview_network-topology-status-strip.png)
+
+| Item | What it tells you |
+|---|---|
+| **devices** *a/b/c* | Confirmed / probable / stale devices. Confirmed were seen this cycle; probable were seen recently but not confirmed; stale haven't been seen for a while. Hover for the reminder. |
+| **switches** | How many switches the server knows about. |
+| **segments** | How many subnets the server's ports carry. |
+| **unattached** | Nodes the server can see but can't place. See [Unattached](#unattached). |
+| **rev** | The map's revision number. Hover for when it last changed. |
+| **mode** | Only shown when the monitor isn't running normally, such as in a reduced or passive mode. Reads `mode:` and the name, with `(clamped)` if the server held it below what was asked. |
+| **ip conflicts** | Two or more devices claiming the same IP address. Hover for which address, which subnet, and who. |
+| **hidden** | Nodes left off the map because of an excluded interface. Hover for which interfaces. |
+| **+N −M** | Only with a [baseline](#baselines) selected: new and missing nodes compared to it. Hover for the list. |
+| **snapshot is partial** | The network is bigger than the map can hold, so some nodes were dropped. |
+| **monitor is not ticking** | The monitor has stopped updating. The map you're looking at may be out of date. |
+| **N switches' MAC tables truncated** | A switch had more MAC-table entries than it handed over, so some devices may be missing from under its ports. |
+| **N switches without MAC-table support** | A switch can't report its MAC table, so devices behind its ports can't be placed on a port. |
+| **switches report incomplete links** | A switch didn't hand over its full neighbor list during the SNMP crawl, so some links may be missing. |
+| **paused** | The monitor has stepped aside for something else, like a scan from Utility. It says what for. |
+
+### Availability
+<Icon name="star" />
+
+Next to the header buttons there's sometimes a single word about the monitor itself:
+
+- **discovering** — the monitor just started and is still building its picture. What you see is real, just not finished.
+- **waiting** — no map has arrived yet.
+- **restored** — the server restarted, and you're looking at the last map it saved. Hover for when that was. It switches to live as soon as a fresh one arrives.
+- **not connected** — the server can't reach System Control, which runs the monitor. The [status bar](/products/sndwrks-local/software/overview#the-status-bar) will show it too.
+- **monitor disabled** — the monitor isn't running on this server. Check [Network Scan](/products/sndwrks-local/software/settings#network-scan).
+- **not enabled** — refresh your browser.
+
+
+### View filter
+<Icon name="star" />
+
+The funnel button narrows what's drawn. It doesn't change what the server watches.
+
+![The network topology view filter, with interface and IP range options](../../../../../assets/screenshots/overview_network-topology-filter.png)
+
+- **interfaces** — only show what's reached through the server ports you tick.
+- **ip ranges** — only show devices in the ranges you add, like `10.0.0.0/24`.
+- **status** — with a baseline selected, show **current**, **new**, or **missing** nodes.
+
+Click **Apply** to use it, **Clear** to drop it. The button shows how many filters are active. If nothing matches, the canvas says so and offers a **clear filter** button.
+
+### Fit to view
+<Icon name="star" />
+
+The expand button zooms the canvas to fit everything on the map.
+
+## The legend
+<Icon name="star" />
+
+The legend floats in the corner of the canvas and explains the shapes and lines:
+
+- A shape for each kind of node: **server nic**, **segment** (virtual layout only), **switch**, and **device**.
+- A line style for how sure the server is about each link: **observed** (it saw it directly), **configured** (it's in the server's own settings), and **inferred** (worked out from other evidence).
+- **dimmed = stale** — not seen for a while.
+- **dashed outline = randomized MAC** — phones and laptops often make up a new MAC address, so they can come and go under different identities.
+- With a baseline selected: **X = missing** and **corner dot = new**.
+
+Click the chevron to fold it away.
+
+## Unattached
+<Icon name="star" />
+
+The **unattached** button in the status strip lists nodes the server can see but can't place under any server port in the current layout. A subnet the server doesn't carry, for instance. Click a row to open that node's drawer.
+
+## The node drawer
+<Icon name="star" />
+
+Click any node to open its drawer. What's in it depends on the node.
+
+![The node details drawer for a device on the network topology](../../../../../assets/screenshots/overview_network-topology-node-drawer.png)
+
+- **Server nic** — interface name, MAC, VLAN, addresses, link state, speed, and whether LLDP and ARP listening are active on it.
+- **Segment** — the subnet, which server port carries it, VLAN, size, member count, and coverage: how complete and how recent the last check of that subnet was.
+- **Device or switch** — hostname, vendor, type, MAC, IP addresses (conflicts are flagged), what the device announced over LLDP, and when it was first and last seen. **in devices** shows whether it matches a device on your [Devices](/products/sndwrks-local/software/devices) page by IP. Click the name to jump there.
+- **Switch crawl** — for switches crawled over SNMP: reachable or not, last poll, how many neighbors it reported, and failures.
+- **Edges** — every link touching this node, with its type, how sure the server is, the port, and when it was last seen. Click the node at the other end to move the drawer to it.
+
+Press `Esc` or the close button to dismiss it.
+
+## Baselines
+<Icon name="star" />
+
+A baseline is a saved picture of the network. Store one once everything's patched and working, then compare the live network against it. Something unplugged at half hour? It shows up as missing.
+
+Baselines need the history part of this feature to be enabled on your server, and the **Network Topology History** permission.
+
+<Steps>
+
+1. Wait until the map is live (no **waiting** or **restored** word in the header).
+2. Click the floppy disk button.
+3. Give it a name, or keep the default (`baseline` plus the date and time). Click **store**.
+
+</Steps>
+
+Pick a baseline from the dropdown in the header to compare against it. The map becomes live and baseline merged together:
+
+- Nodes in the baseline but not live are marked with an **X** and a **missing** badge.
+- Nodes live but not in the baseline get a **corner dot** and a **new** badge.
+- The status strip shows the **+N −M** count.
+
+![The network topology compared against a stored baseline](../../../../../assets/screenshots/overview_network-topology-baseline.png)
+
+Choose **none** to go back to live only.
+
+The **⋯** menu next to the dropdown **renames** or **deletes** the selected baseline. A server holds up to 20.
+
+<Aside type="note">
+Just changed which interfaces are excluded? The store button waits about a minute and a half for the change to settle, so your baseline doesn't capture a half-updated map.
+</Aside>
+
+### Device history
+<Icon name="star" />
+
+With the same permission, a device or switch's drawer also has a **history (durable)** section that survives restarts: first seen, last seen, whether it's present or **gone**, when it went, and how many times it's disappeared and come back. That last one is handy for spotting a flaky cable or a device that keeps rebooting.
+
+## Permissions
+<Icon name="star" />
+
+Topology lives under **Overview** in the permission editor.
+
+**Network Topology**
+
+- `utility -> networkTopology -> view` — see the tab.
+- `utility -> networkTopology -> create` — store a baseline.
+- `utility -> networkTopology -> edit` — rename a baseline.
+- `utility -> networkTopology -> delete` — delete a baseline.
+
+**Network Topology History**
+
+- `utility -> networkTopology -> history -> view` — baselines, the comparison, and device history.
+
+Turning the monitor on or off and editing exclusions is a settings permission: `settings -> global -> networkTopology -> edit`.
+
+See [Users & Permissions](/products/sndwrks-local/software/users-and-permissions) for how to grant them.

@@ -590,6 +590,29 @@ starlight-tabs [role='tabpanel'] {
 	);
 }
 
+/* Same problem, different cause: a collapsed sidebar group hides its links, so
+   the fit-content pane only measures them once the group opens, and the box
+   jumps wider (opening Macros reveals "ATEM SuperSource"). Keep a closed
+   group's links in layout at zero height, so the pane is always as wide as its
+   widest label, open or not. visibility:hidden keeps them out of the tab order
+   and away from screen readers, as display:none did. */
+.sidebar-content details:not([open])::details-content {
+	content-visibility: visible;
+	display: block;
+	block-size: 0;
+	overflow: hidden;
+	visibility: hidden;
+}
+/* browsers without ::details-content hide the children directly */
+@supports not selector(::details-content) {
+	.sidebar-content details:not([open]) > :not(summary) {
+		display: block;
+		block-size: 0;
+		overflow: hidden;
+		visibility: hidden;
+	}
+}
+
 /* markdown: square asides with a real 1px rule; banner */
 .sl-markdown-content .starlight-aside {
 	border: 1px solid var(--sl-color-asides-border);
