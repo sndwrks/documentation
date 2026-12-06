@@ -348,20 +348,20 @@ This takes your show config and zips it into a nice `.sdwx` file. What goes in:
 - PSN listeners, senders, and routes
 - Macros — triggers, commands, inputs, outputs, transformers, canvas wiring, overview buttons, and email templates
 
-Everything else stays out. That's about size — sensor measurements and macro history can number in the millions — and scope: a show file is your show, not your server.
+Everything else stays out, otherwise the backup file could be massive or contain personally-identifiable information like emails.
 
 <Aside type="caution">
 **User accounts are not in the `.sdwx` file.** Neither are chat messages, events, or syslog. Restoring a show onto a fresh server gets you your show back, but everyone will still need to sign in or register on that server.
 </Aside>
 
-Creating and restoring backups are each permission-gated. The buttons are always visible — they just go dim without the permission, and hovering one names what you need.
+Creating and restoring backups are each permission-gated.
 
 ### Backup to Server
 <Icon name="star" />
 
 Separate from the `.sdwx` show file above. This forces a full database backup and uploads it to sndwrks cloud straight away, rather than waiting for the next scheduled one.
 
-The result lands in the [Events](/products/sndwrks-local/software/utility#events) panel — watch there, not the button. A failed upload doesn't lose anything; the backup is still on your server and the next scheduled one retries.
+The result shows up in the [Events](/products/sndwrks-local/software/utility#events) panel.
 
 ### Restore from Backup
 <Icon name="star" />
@@ -370,10 +370,8 @@ This allows you to load a `.sdwx` file you have into the server. Drag and drop o
 
 There's one option worth understanding before you hit go: **generate new ids**, unchecked by default.
 
-- **Leave it unchecked** to reload a show onto the same server, or to move a programmed show onto a server that will replace the original. Everything keeps the ids it had, so anything pointing at those ids — OSC addresses baked into a console, for instance — still lands.
+- **Leave it unchecked** to reload a show onto the same server, or to move a programmed show onto a server that will replace the original. Everything keeps the ids it had, so anything pointing at those ids will still work: OSC API addresses baked into a console, for instance.
 - **Tick it** when you're loading a show onto a server that you want to be fresh. Maybe you have a setup file that you like, but it's a new show.
-
-If you're not sure, leave it alone. Unchecked is the normal case.
 
 <Aside type="danger">
 
