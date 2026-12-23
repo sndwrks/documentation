@@ -108,6 +108,16 @@ SENSOR_DEVICE = "Stage Left Sensor"
 # The devices table search box (DevicesPage.tsx:264). The table paginates, so
 # a shot that needs a row past the first page filters to it first.
 DEVICE_SEARCH = "input[aria-label='Search devices']"
+# Device tags. TAGGED_DEVICE carries FILTER_TAG and DELETE_TAG. Two more tags
+# starting with TAG_QUERY exist and are NOT on TAGGED_DEVICE, and no tag is
+# named exactly TAG_QUERY, so typing it lists both plus the Add tag row.
+TAGGED_DEVICE = DND_DEVICE
+FILTER_TAG = "FOH"
+DELETE_TAG = "Rental"
+TAG_QUERY = "Stage"
+# DeviceTagPicker.tsx: the combobox input inside the picker field.
+TAG_PICKER_INPUT = "[data-testid='device-tag-picker'] input"
+EDIT_TAGS_DIALOG = "[data-testid='edit-tags-dialog']"
 # A surface bridge device with at least one deck attached.
 BRIDGE_DEVICE = "FOH Stream Deck"
 # The service user a panel acts as.
@@ -597,7 +607,8 @@ SHOTS = [
         goto="/devices",
         ready=[gone("Loading devices..."), button("New Device")],
         needs="A spread of device types with presentable names — they also show "
-        "up in the router matrix.",
+        "up in the router matrix. Tags on several of them, so the Tags column "
+        "is not empty.",
     ),
     Shot(
         name="devices_new-device",
@@ -776,6 +787,89 @@ SHOTS = [
         ready=[gone("Loading devices..."), button("New Device")],
         steps=[click("Toggle filters"), dialog("Device filters"), sleep(300)],
         after=[press("Escape")],
+    ),
+    # ── Device tags ──────────────────────────────────────────────────
+    # None of these save anything: every shot backs out with Escape.
+    Shot(
+        name="devices_tags-picker",
+        doc=SOFTWARE + "devices.mdx",
+        alt="The Tags field on a device, with the tag list open and an Add tag row",
+        goto="/devices",
+        ready=[gone("Loading devices..."), button("New Device")],
+        steps=[
+            click_sel(f"table tbody tr:has-text('{TAGGED_DEVICE}')"),
+            button("Save"),
+            click_sel(TAG_PICKER_INPUT),
+            fill_sel(TAG_PICKER_INPUT, TAG_QUERY),
+            # DeviceTagPicker.tsx: the create row reads `Add tag "<query>"`
+            text(f'Add tag "{TAG_QUERY}"'),
+            sleep(300),
+        ],
+        # close the list, then discard the drawer
+        after=[press("Escape"), press("Escape")],
+        needs=f'"{TAGGED_DEVICE}" tagged "{FILTER_TAG}" and "{DELETE_TAG}", plus '
+        f'tags "{TAG_QUERY} Left" and "{TAG_QUERY} Right" that are not on it. '
+        f'No tag named exactly "{TAG_QUERY}".',
+    ),
+    Shot(
+        name="devices_edit-tags",
+        doc=SOFTWARE + "devices.mdx",
+        alt="The Edit tags dialog with a new color picked for a tag",
+        goto="/devices",
+        ready=[gone("Loading devices..."), button("New Device")],
+        steps=[
+            click_sel(f"table tbody tr:has-text('{TAGGED_DEVICE}')"),
+            button("Save"),
+            click("Edit tags"),
+            selector(EDIT_TAGS_DIALOG),
+            # TagColorPicker.tsx: swatches are buttons named by color. A pending
+            # color change lights up Discard and Save; it is never saved.
+            # click_sel takes the first match: the first tag's swatch
+            click_sel(f"{EDIT_TAGS_DIALOG} button[aria-label='Purple']"),
+            sleep(300),
+        ],
+        # Escape drops the pending change with the dialog, then the drawer
+        after=[press("Escape"), press("Escape")],
+        needs="At least four tags, and the first one in the list not already purple.",
+    ),
+    Shot(
+        name="devices_edit-tags-delete-confirm",
+        doc=SOFTWARE + "devices.mdx",
+        alt="The confirmation shown before deleting a tag, with its device count",
+        goto="/devices",
+        ready=[gone("Loading devices..."), button("New Device")],
+        steps=[
+            click_sel(f"table tbody tr:has-text('{TAGGED_DEVICE}')"),
+            button("Save"),
+            click("Edit tags"),
+            selector(EDIT_TAGS_DIALOG),
+            click(f"Delete tag {DELETE_TAG}"),
+            # the dialog's Save carries a ⏎ hint in its name, so match by text
+            click_sel(f"{EDIT_TAGS_DIALOG} button:has-text('Save')"),
+            dialog("Delete 1 tag?"),
+            sleep(300),
+        ],
+        # cancel the confirmation, close the dialog, discard the drawer
+        after=[press("Escape"), press("Escape"), press("Escape")],
+        needs=f'A tag named "{DELETE_TAG}" on two or more devices. It is marked '
+        "for deletion but the confirmation is cancelled.",
+    ),
+    Shot(
+        name="devices_tags-filter",
+        doc=SOFTWARE + "devices.mdx",
+        alt="The devices table filtered to one tag, with the Tags column",
+        goto="/devices",
+        ready=[gone("Loading devices..."), button("New Device")],
+        steps=[
+            click("Toggle filters"),
+            dialog("Device filters"),
+            # FilterPopover.tsx: each tag checkbox is named "Filter by <tag>"
+            check(f"Filter by {FILTER_TAG}"),
+            click("Apply"),
+            sleep(400),
+        ],
+        needs=f'Several devices tagged "{FILTER_TAG}", and at least one device '
+        "with more than three tags so the +N overflow shows.",
     ),
     Shot(
         name="devices_type-picker",
