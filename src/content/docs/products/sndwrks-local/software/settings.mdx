@@ -340,7 +340,7 @@ The server also automatically creates more comprehensive database backups and up
 
 This takes your show config and zips it into a nice `.sdwx` file. What goes in:
 
-- Devices
+- Devices, with their tags
 - Settings
 - Haze watch triggers and commands
 - Router destinations and filters
@@ -373,6 +373,8 @@ There's one option worth understanding before you hit go: **generate new ids**, 
 - **Leave it unchecked** to reload a show onto the same server, or to move a programmed show onto a server that will replace the original. Everything keeps the ids it had, so anything pointing at those ids will still work: OSC API addresses baked into a console, for instance.
 - **Tick it** when you're loading a show onto a server that you want to be fresh. Maybe you have a setup file that you like, but it's a new show.
 
+Show files only travel forward. A file from an older version restores normally; anything the old version didn't have, like [device tags](/products/sndwrks-local/software/devices/#tags), comes in empty. A file from a newer version is refused with **This show file was made by a newer version of the server. Update the server before restoring.** Update the server, then restore.
+
 <Aside type="danger">
 
 The server will create a database backup before restore, but know the restore will **overwrite all your settings**!!!
@@ -390,7 +392,7 @@ Factory Reset returns the server to how it left the bench, ready for a new show.
 
 **What it erases**
 
-- Every device, macro, route, event and message
+- Every device, device tag, macro, route, event and message
 - Every setting
 - Uploaded files
 - Stored secrets, such as device passwords
