@@ -149,6 +149,64 @@ If the device is a machine with a screen, you can turn on VNC here and open a re
 
 Full details on [Device VNC](/products/sndwrks-local/software/device-vnc).
 
+## Tags
+<Icon name="star" />
+
+A **tag** is a short, colored label you make up: `FOH`, `Stage Left`, `Rental`. Put tags on devices to group them, then [filter the table](#search-and-filter) by tag.
+
+Every device type can be tagged, including adopted sensors and control surfaces.
+
+### Tag a device
+<Icon name="star" />
+
+<Steps>
+
+1. Open a device. The **Tags** field sits under the device type.
+2. Click the field to list your tags. Type to narrow the list.
+3. Pick a tag to add it. To make a new one, type its name and choose **Add tag "name"**. The color is picked for you.
+4. To take a tag off, click the ✕ on its chip, or press `backspace` in the empty field.
+5. Press `⏎` or click **Save**.
+
+</Steps>
+
+![The Tags field on a device, with the tag list open and an Add tag row](../../../../../assets/screenshots/devices_tags-picker.png)
+
+Tags save with the rest of the device, so **Discard** drops any you added or removed. A tag you created with **Add tag** exists straight away, even if you discard the device edit.
+
+You can tag a new device before you save it for the first time.
+
+### Edit tags
+<Icon name="star" />
+
+The pen button next to the Tags field opens **Edit tags**. The chip on the left previews your change as you make it.
+
+![The Edit tags dialog with a new color picked for a tag](../../../../../assets/screenshots/devices_edit-tags.png)
+
+You can't swap two tags' names in one save. Rename one, save, then rename the other. The same goes for reusing the name of a tag you're deleting: save the delete first.
+
+**Deleting a tag**
+
+The delete button marks a tag for removal. Click **Undo** on the row to change your mind. When you click **Save**, a confirmation lists each tag and how many devices use it. Click **Delete** and the tags come off all of those devices. This can't be undone.
+
+![The confirmation shown before deleting a tag, with its device count](../../../../../assets/screenshots/devices_edit-tags-delete-confirm.png)
+
+### Limits
+<Icon name="star" />
+
+- A tag name is 1 to 32 characters. Names are unique regardless of case, so `FOH` and `foh` are the same tag.
+- A server holds up to 200 tags.
+- A device holds up to 20 tags.
+
+### Permissions
+<Icon name="star" />
+
+- `devices -> tags -> view` shows tags in the drawer and the table, and lets someone filter by them.
+- `devices -> tags -> create` lets someone make a tag with **Add tag**.
+- `devices -> tags -> edit` lets someone rename and recolor tags.
+- `devices -> tags -> delete` lets someone delete tags.
+
+Putting a tag on a device, or taking one off, needs `devices -> edit` (or `devices -> create` on a new device). It doesn't need a tag permission beyond view.
+
 ## Device types
 <Icon name="star" />
 
@@ -270,9 +328,17 @@ This will only stay connected if the server can maintain a persistent connection
 
 The search box at the top of the page matches on name, description, and IP address.
 
-The filter button on the right narrows the list by **Device Type**, **Network Status**, and **Direction**. The type list only shows types you actually have.
+The filter button on the right narrows the list by **Device Type**, **Network Status**, **Direction**, and **Tags**. The type list only shows types you actually have.
 
 ![The devices filter popover](../../../../../assets/screenshots/devices_filter-popover.png)
+
+Tick one or more tags and click **Apply**. A device shows when it has **any** of the tags you ticked. The tag filter combines with search and the other three filters. **Clear** removes every filter, tags included.
+
+The **Tags** column sits after the name. It shows up to three tags, then `+N`. Hover the `+N`, or focus it with the keyboard, to see the rest.
+
+![The devices table filtered to one tag, with the Tags column](../../../../../assets/screenshots/devices_tags-filter.png)
+
+Search doesn't look at tag names. Use the filter for those.
 
 ## Discovered devices
 <Icon name="star" />
